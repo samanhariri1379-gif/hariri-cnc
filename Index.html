@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hariri CNC Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+:root {
+  --bg:#0a0c12;--surface:#13161f;--surface2:#1c1f2e;--surface3:#242840;
+  --border:#272b3d;--border2:#323654;
+  --accent:#4f7cff;--accent2:#7c5cfc;--accent3:#00c2ff;
+  --gold:#f5c842;--gold2:#e8a020;
+  --text:#e8eaf6;--text2:#8b90b0;--text3:#5a5f7a;
+  --danger:#ff4f6a;--success:#3ecf8e;--warning:#ff9f43;
+  --radius:14px;--radius-sm:8px;--radius-xs:6px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--surface) 0%,#12152a 100%);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{font-size:16px;font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.header-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+.live-dot{width:7px;height:7px;background:var(--success);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* NAV */
+.nav{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex:1;min-width:72px;padding:13px 8px;background:none;border:none;color:var(--text2);font-family:'Vazirmatn',sans-serif;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.nav-btn .nav-icon{font-size:18px;}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(79,124,255,.06);}
+.nav-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,.02);}
+
+/* PAGES */
+.page{display:none;padding:16px;max-width:520px;margin:0 auto;padding-bottom:24px;}
+.page.active{display:block;}
+.page-title{font-size:20px;font-weight:700;margin-bottom:4px;}
+.page-sub{font-size:12px;color:var(--text2);margin-bottom:18px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.card-title{font-size:11px;font-weight:700;color:var(--text3);margin-bottom:14px;text-transform:uppercase;letter-spacing:.8px;}
+.sep{height:1px;background:var(--border);margin:14px 0;}
+
+/* FORM */
+.field{margin-bottom:12px;}
+label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:14px;outline:none;transition:all .2s;direction:rtl;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:#1a1e30;box-shadow:0 0 0 3px rgba(79,124,255,.1);}
+select option{background:var(--surface2);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:var(--radius-sm);border:none;font-family:'Vazirmatn',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;width:100%;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 16px rgba(79,124,255,.3);}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(79,124,255,.4);}
+.btn-primary:active{transform:translateY(0);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:rgba(255,79,106,.12);color:var(--danger);border:1px solid rgba(255,79,106,.2);}
+.btn-success{background:rgba(62,207,142,.12);color:var(--success);border:1px solid rgba(62,207,142,.2);}
+.btn-gold{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.2);}
+.btn-sm{padding:6px 12px;font-size:12px;width:auto;}
+.btn-xs{padding:4px 8px;font-size:11px;width:auto;border-radius:4px;}
+
+/* BACK BTN */
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-family:'Vazirmatn',sans-serif;font-size:13px;cursor:pointer;margin-bottom:16px;padding:6px 0;}
+
+/* TOTALS */
+.total-box{background:rgba(79,124,255,.07);border:1px solid rgba(79,124,255,.15);border-radius:var(--radius-sm);padding:13px;margin-top:8px;}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px;}
+.total-row.big{font-size:15px;font-weight:700;color:var(--accent);border-top:1px solid var(--border);margin-top:6px;padding-top:9px;}
+.total-row.remain{color:var(--gold);font-weight:600;}
+.total-row.disc{color:var(--success);}
+
+/* STAT CARDS (DASHBOARD) */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.stat-card.green::before{background:linear-gradient(90deg,var(--success),#00e5a0);}
+.stat-card.red::before{background:linear-gradient(90deg,var(--danger),#ff8c6a);}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.stat-value{font-size:20px;font-weight:800;line-height:1;}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:4px;}
+.stat-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:28px;opacity:.15;}
+
+/* ORDER CARDS */
+.order-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:10px;transition:border-color .2s;}
+.order-card:hover{border-color:var(--border2);}
+.order-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.order-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.order-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px;color:var(--text2);margin-bottom:8px;}
+.order-meta b{color:var(--text);}
+.remain-bar{background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.15);border-radius:6px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-blue{background:rgba(79,124,255,.15);color:var(--accent);}
+.badge-gold{background:rgba(245,200,66,.15);color:var(--gold);}
+.badge-green{background:rgba(62,207,142,.15);color:var(--success);}
+.badge-red{background:rgba(255,79,106,.12);color:var(--danger);}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:12px;cursor:pointer;white-space:nowrap;font-family:'Vazirmatn',sans-serif;transition:all .2s;}
+.filter-chip.active{background:rgba(79,124,255,.15);border-color:var(--accent);color:var(--accent);}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-wrap input{padding-right:38px;}
+.search-wrap::after{content:'🔍';position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;color:var(--text2);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface);border:1px solid var(--border2);color:var(--text);padding:11px 22px;border-radius:30px;font-size:13px;font-weight:600;z-index:9999;transition:transform .3s;white-space:nowrap;box-shadow:var(--shadow);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{background:rgba(62,207,142,.2);border-color:var(--success);color:var(--success);}
+.toast.error{background:rgba(255,79,106,.2);border-color:var(--danger);color:var(--danger);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:20px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-top:1px solid var(--border2);}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;}
+.modal-close{float:left;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;}
+
+/* PARTS */
+.parts-container{display:flex;flex-wrap:wrap;min-height:42px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px;cursor:text;gap:4px;align-items:center;}
+.parts-container:focus-within{border-color:var(--accent);}
+.parts-container input{background:none;border:none;min-width:80px;padding:3px 5px;flex:1;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:13px;}
+.parts-container input:focus{outline:none;}
+.part-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(79,124,255,.12);border:1px solid rgba(79,124,255,.2);color:var(--accent);border-radius:16px;padding:3px 10px;font-size:12px;}
+.part-tag button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:14px;padding:0;line-height:1;}
+
+/* TIMER */
+.timer-display{font-size:32px;font-weight:800;color:var(--accent);text-align:center;letter-spacing:2px;margin:8px 0;font-variant-numeric:tabular-nums;}
+.timer-running{color:var(--success);}
+.timer-controls{display:flex;gap:8px;}
+.progress-bar{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;border-radius:4px;transition:width .3s;}
+.progress-fill.blue{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.progress-fill.gold{background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.progress-fill.green{background:linear-gradient(90deg,var(--success),#00e5a0);}
+.progress-fill.red{background:linear-gradient(90deg,var(--danger),#ff8c6a);}
+
+/* PRICING CALC */
+.price-result{background:linear-gradient(135deg,rgba(79,124,255,.1),rgba(124,92,252,.1));border:1px solid rgba(79,124,255,.2);border-radius:var(--radius);padding:16px;margin-top:12px;}
+.price-result-main{font-size:24px;font-weight:800;color:var(--accent);text-align:center;margin-bottom:8px;}
+.price-breakdown{font-size:12px;color:var(--text2);}
+.price-breakdown-row{display:flex;justify-content:space-between;padding:3px 0;}
+
+/* TOOLS LIST */
+.tool-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px;}
+.tool-icon{font-size:24px;width:40px;text-align:center;}
+.tool-info{flex:1;}
+.tool-name{font-weight:600;font-size:14px;}
+.tool-sub{font-size:12px;color:var(--text2);}
+.tool-cost{font-size:13px;font-weight:700;color:var(--gold);}
+
+/* JALALI PICKER */
+.jdate-wrap{position:relative;}
+.jdate-display{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:14px;cursor:pointer;text-align:right;display:flex;align-items:center;justify-content:space-between;}
+.jdate-display.empty-val{color:var(--text2);}
+.jdate-popup{display:none;position:absolute;top:calc(100% + 4px);right:0;width:280px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:12px;z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.6);}
+.jdate-popup.open{display:block;}
+.jdate-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.jdate-nav button{background:none;border:1px solid var(--border);color:var(--text);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.jdate-nav-mid{display:flex;gap:5px;}
+.jdate-nav-mid select{padding:3px 6px;font-size:12px;width:auto;}
+.jdate-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.jdate-day-name{text-align:center;font-size:10px;color:var(--text2);padding:3px 0;font-weight:700;}
+.jdate-cell{text-align:center;padding:5px 2px;font-size:12px;cursor:pointer;border-radius:5px;border:1px solid transparent;}
+.jdate-cell:hover{background:rgba(79,124,255,.15);border-color:var(--accent);}
+.jdate-cell.selected{background:var(--accent);color:#fff;font-weight:700;}
+.jdate-cell.today{border-color:var(--gold);color:var(--gold);}
+.jdate-cell.other-month{color:var(--text3);opacity:.4;}
+.jdate-clear{width:100%;margin-top:8px;padding:6px;background:rgba(255,79,106,.08);border:1px solid rgba(255,79,106,.15);color:var(--danger);border-radius:5px;font-family:'Vazirmatn',sans-serif;font-size:11px;cursor:pointer;}
+
+/* LIST ITEM */
+.list-item-title{font-weight:700;font-size:15px;margin-bottom:3px;}
+.list-item-sub{font-size:12px;color:var(--text2);}
+
+/* INVOICE */
+#invoice-page{background:#fff;color:#222;max-width:520px;margin:0 auto;min-height:100vh;}
+.inv-back{background:#f0f4ff;border:none;color:#1a3a7c;padding:14px 20px;font-family:'Vazirmatn',sans-serif;font-size:14px;cursor:pointer;width:100%;text-align:right;border-bottom:1px solid #dde4f8;}
+.inv-body{padding:20px;}
+.inv-head{background:linear-gradient(135deg,#1a3a7c,#2d5be3);color:#fff;text-align:center;padding:24px 20px 18px;border-radius:12px;margin-bottom:16px;}
+.inv-head h1{font-size:24px;font-weight:800;letter-spacing:2px;}
+.inv-head p{font-size:12px;opacity:.8;margin-top:4px;}
+.inv-meta{display:flex;justify-content:space-between;background:#f8faff;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;}
+.inv-meta-label{font-size:10px;color:#888;margin-bottom:2px;}
+.inv-meta-val{font-weight:700;color:#222;}
+.inv-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px;}
+.inv-table th{background:#eef2ff;padding:8px 6px;text-align:right;font-weight:700;font-size:11px;color:#555;}
+.inv-table td{padding:9px 6px;border-bottom:1px solid #f0f0f0;}
+.inv-totals{background:#f8faff;border-radius:10px;padding:14px;}
+.inv-trow{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#444;}
+.inv-trow.final{font-size:16px;font-weight:800;color:#1a3a7c;border-top:2px solid #dde4f8;margin-top:8px;padding-top:10px;}
+.inv-trow.disc{color:#1a7c3a;}
+.inv-footer{text-align:center;padding:14px;font-size:11px;color:#aaa;border-top:1px solid #eee;margin-top:16px;}
+.inv-share{display:flex;gap:10px;padding:14px 20px;background:#f5f5f5;border-top:1px solid #ddd;position:sticky;bottom:0;}
+
+/* CAPACITY BAR */
+.machine-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.machine-row:last-child{border-bottom:none;}
+.machine-name{width:100px;font-size:13px;font-weight:600;}
+.machine-bar-wrap{flex:1;}
+.machine-bar{background:var(--surface2);border-radius:4px;height:8px;overflow:hidden;}
+.machine-fill{height:100%;border-radius:4px;transition:width .5s;}
+.machine-pct{font-size:12px;color:var(--text2);min-width:36px;text-align:left;}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.section-title{font-size:14px;font-weight:700;}
+
+/* HOUR COST */
+.hour-cost-badge{background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(232,160,32,.1));border:1px solid rgba(245,200,66,.25);border-radius:var(--radius-sm);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+
+/* AUTH SCREEN */
+#auth-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-box{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 24px;}
+.auth-logo{text-align:center;margin-bottom:24px;}
+.auth-logo-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;}
+.auth-logo-text{font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-logo-sub{font-size:12px;color:var(--text2);margin-top:4px;}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;margin-bottom:18px;}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .2s;}
+.auth-tab.active{background:var(--accent);color:#fff;}
+.auth-error{background:rgba(255,79,106,.12);border:1px solid rgba(255,79,106,.25);color:var(--danger);border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px;display:none;}
+.auth-loading-spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-left:8px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app-loading{position:fixed;inset:0;background:var(--bg);z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.app-loading-spin{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2);cursor:pointer;}
+.user-chip-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚙️</div>
+      <div class="auth-logo-text">Hariri CNC</div>
+      <div class="auth-logo-sub">سیستم مدیریت کارگاه</div>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="auth-tab-login" onclick="switchAuthTab('login')">ورود</div>
+      <div class="auth-tab" id="auth-tab-signup" onclick="switchAuthTab('signup')">ثبت‌نام</div>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="field"><label>ایمیل</label><input type="email" id="auth-email" placeholder="example@email.com" autocomplete="email"></div>
+    <div class="field"><label>رمز عبور</label><input type="password" id="auth-password" placeholder="حداقل ۶ کاراکتر" autocomplete="current-password"></div>
+    <button class="btn btn-primary" id="auth-submit-btn" onclick="handleAuthSubmit()">ورود</button>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:16px;line-height:1.6" id="auth-hint">برای ورود اول، حساب جدید بساز</div>
+  </div>
+</div>
+
+<!-- ===== APP LOADING ===== -->
+<div id="app-loading" style="display:none">
+  <div class="app-loading-spin"></div>
+  <div style="font-size:13px;color:var(--text2)">در حال بارگذاری اطلاعات...</div>
+</div>
+
+<div id="app-root" style="display:none">
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚙️</div>
+    <div>
+      <div class="logo-text">Hariri CNC</div>
+      <div class="logo-sub">سیستم مدیریت کارگاه</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="header-live"><div class="live-dot"></div><span id="live-clock"></span></div>
+    <div class="user-chip" onclick="handleLogout()" title="خروج">
+      <div class="user-chip-avatar" id="user-avatar">?</div>
+      <span>خروج</span>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('dashboard')"><span class="nav-icon">📊</span>داشبورد</button>
+  <button class="nav-btn" onclick="showTab('orders')"><span class="nav-icon">📋</span>سفارش‌ها</button>
+  <button class="nav-btn" onclick="showTab('new-order')"><span class="nav-icon">➕</span>ثبت</button>
+  <button class="nav-btn" onclick="showTab('timer')"><span class="nav-icon">⏱️</span>تایمر</button>
+  <button class="nav-btn" onclick="showTab('pricing')"><span class="nav-icon">💡</span>قیمت‌گذاری</button>
+  <button class="nav-btn" onclick="showTab('customers')"><span class="nav-icon">👥</span>مشتریان</button>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="dashboard-page" class="page active">
+  <div class="page-title">داشبورد</div>
+  <div class="page-sub" id="dash-date-sub">وضعیت کارگاه امروز</div>
+
+  <div class="hour-cost-badge">
+    <div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:2px;">هزینه هر ساعت کارگاه</div>
+      <div style="font-size:18px;font-weight:800;color:var(--gold)" id="dash-hour-cost">—</div>
+    </div>
+    <div style="text-align:left">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:2px;">برای سود ۳۰٪</div>
+      <div style="font-size:16px;font-weight:700;color:var(--success)" id="dash-min-price">—</div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-label">درآمد این ماه</div><div class="stat-value" id="dash-income">۰</div><div class="stat-sub">تومان</div><div class="stat-icon">💰</div></div>
+    <div class="stat-card gold"><div class="stat-label">مانده دریافتی</div><div class="stat-value" id="dash-remain">۰</div><div class="stat-sub">تومان</div><div class="stat-icon">⏳</div></div>
+    <div class="stat-card green"><div class="stat-label">سفارش تسویه</div><div class="stat-value" id="dash-paid-count">۰</div><div class="stat-sub">سفارش</div><div class="stat-icon">✅</div></div>
+    <div class="stat-card red"><div class="stat-label">در انتظار پرداخت</div><div class="stat-value" id="dash-pending-count">۰</div><div class="stat-sub">سفارش</div><div class="stat-icon">🔔</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">وضعیت ماهانه</div>
+    <div class="total-row"><span>درآمد این ماه:</span><span id="dash-monthly-income" style="font-weight:700">—</span></div>
+    <div class="total-row disc"><span>هزینه ثابت ماهانه:</span><span style="color:var(--danger)">۱۲۰,۰۰۰,۰۰۰ تومان</span></div>
+    <div class="sep"></div>
+    <div class="total-row big"><span>سود/ضرر خالص:</span><span id="dash-profit" style="font-size:15px">—</span></div>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px"><span>پیشرفت به سمت سر به سر</span><span id="dash-breakeven-pct">۰٪</span></div>
+      <div class="progress-bar"><div class="progress-fill blue" id="dash-breakeven-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header"><div class="section-title">سفارش‌های اخیر</div><button class="btn btn-outline btn-sm" onclick="showTab('orders')">همه</button></div>
+    <div id="dash-recent-orders"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">راهنمای قیمت‌گذاری سریع</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7">
+      <div style="margin-bottom:6px">📌 <b style="color:var(--text)">فرمول پایه:</b> (زمان ماشین × هزینه ساعتی) + مواد + ابزار + سود</div>
+      <div style="margin-bottom:6px">📌 <b style="color:var(--text)">تیراژ بالا:</b> هزینه Setup را بر تعداد تقسیم کن</div>
+      <div style="margin-bottom:6px">📌 <b style="color:var(--text)">حداقل سود هر سفارش:</b> ۲۵٪ روی هزینه تمام‌شده</div>
+      <div>📌 <b style="color:var(--text)">تب قیمت‌گذاری</b> را برای محاسبه دقیق ببین</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ORDERS ===== -->
+<div id="orders-page" class="page">
+  <div class="page-title">سفارش‌ها</div>
+  <div class="page-sub">لیست تمام سفارش‌های ثبت‌شده</div>
+  <div class="search-wrap"><input type="text" id="orders-search" placeholder="جستجو..." oninput="renderOrders()"></div>
+  <div class="filter-bar">
+    <button class="filter-chip active" onclick="setFilter('all',this)">همه</button>
+    <button class="filter-chip" onclick="setFilter('pending',this)">در انتظار</button>
+    <button class="filter-chip" onclick="setFilter('paid',this)">تسویه</button>
+  </div>
+  <div id="orders-list"></div>
+</div>
+
+<!-- ===== NEW ORDER ===== -->
+<div id="new-order-page" class="page">
+  <button class="back-btn" onclick="showTab('orders')">← بازگشت</button>
+  <div class="page-title" id="order-form-title">ثبت سفارش جدید</div>
+  <div class="page-sub">اطلاعات سفارش را وارد کنید</div>
+
+  <div class="card">
+    <div class="card-title">اطلاعات مشتری</div>
+    <div class="field"><label>مشتری</label><select id="sel-customer" onchange="onCustomerChange()"><option value="">— انتخاب کنید —</option></select></div>
+    <div class="field"><label>قطعه</label><select id="sel-part"><option value="">— ابتدا مشتری انتخاب کنید —</option></select></div>
+    <div class="row2">
+      <div class="field"><label>تاریخ سفارش</label><div id="pick-order-date" class="jdate-wrap"></div></div>
+      <div class="field"><label>تاریخ تحویل</label><div id="pick-delivery-date" class="jdate-wrap"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">مشخصات مالی</div>
+    <div class="row2">
+      <div class="field"><label>تعداد</label><input type="number" id="inp-qty" min="1" value="1" oninput="calcTotal()"></div>
+      <div class="field"><label>فی (تومان)</label><input type="text" id="inp-unit-price" placeholder="0" oninput="fmtInput(this);calcTotal()"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>تخفیف (تومان)</label><input type="text" id="inp-discount" placeholder="0" oninput="fmtInput(this);calcTotal()"></div>
+      <div class="field"><label>پرداخت‌شده (تومان)</label><input type="text" id="inp-paid" placeholder="0" oninput="fmtInput(this);calcTotal()"></div>
+    </div>
+    <div class="total-box">
+      <div class="total-row"><span>جمع کل:</span><span id="tot-gross">۰ تومان</span></div>
+      <div class="total-row disc"><span>تخفیف:</span><span id="tot-discount">۰ تومان</span></div>
+      <div class="total-row"><span>قابل پرداخت:</span><span id="tot-net">۰ تومان</span></div>
+      <div class="total-row"><span>پرداخت‌شده:</span><span id="tot-paid">۰ تومان</span></div>
+      <div class="total-row big remain"><span>مانده:</span><span id="tot-remain">۰ تومان</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">زمان‌بندی تولید</div>
+    <div class="row3">
+      <div class="field"><label>زمان Setup (دقیقه)</label><input type="number" id="inp-setup-time" placeholder="0" min="0"></div>
+      <div class="field"><label>زمان هر قطعه (دقیقه)</label><input type="number" id="inp-piece-time" placeholder="0" min="0" oninput="calcOrderTime()"></div>
+      <div class="field"><label>زمان کل (ساعت)</label><input type="text" id="inp-total-time" placeholder="—" readonly style="background:var(--surface3);color:var(--accent);font-weight:700"></div>
+    </div>
+    <div class="field"><label>ماشین استفاده‌شده</label>
+      <select id="inp-machine">
+        <option value="">— انتخاب کنید —</option>
+        <option value="cnc1">CNC 1 (تک اسپیندل)</option>
+        <option value="cnc2">CNC 2 (دو اسپیندل)</option>
+        <option value="cnc3">CNC 3 (دو اسپیندل)</option>
+        <option value="lathe">تراش دستی</option>
+        <option value="drill1">دریل ستونی ۱</option>
+        <option value="drill2">دریل ستونی ۲</option>
+        <option value="drill3">دریل ستونی ۳</option>
+        <option value="saw">اره نواری</option>
+        <option value="manual">سری تراش دستی</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field"><label>توضیحات</label><textarea id="inp-note" rows="2" placeholder="یادداشت..."></textarea></div>
+  <button class="btn btn-primary" onclick="saveOrder()">💾 ثبت سفارش</button>
+</div>
+
+<!-- ===== TIMER ===== -->
+<div id="timer-page" class="page">
+  <div class="page-title">تایمر تولید</div>
+  <div class="page-sub">زمان هر سفارش را ثبت کنید</div>
+
+  <div class="card">
+    <div class="card-title">سفارش فعال</div>
+    <div class="field"><label>انتخاب سفارش</label><select id="timer-order-sel"><option value="">— سفارش انتخاب کنید —</option></select></div>
+    <div class="timer-display" id="timer-display">۰۰:۰۰:۰۰</div>
+    <div class="timer-controls">
+      <button class="btn btn-success" id="timer-start-btn" onclick="timerStart()">▶ شروع</button>
+      <button class="btn btn-danger" id="timer-stop-btn" onclick="timerStop()" disabled>⏹ توقف و ثبت</button>
+      <button class="btn btn-outline btn-sm" onclick="timerReset()" style="width:auto;padding:11px 14px">↺</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">تاریخچه زمان‌بندی</div>
+    <div id="timer-history"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">راندمان ماشین‌آلات (این ماه)</div>
+    <div id="machine-capacity"></div>
+  </div>
+</div>
+
+<!-- ===== PRICING ===== -->
+<div id="pricing-page" class="page">
+  <div class="page-title">محاسبه‌گر هوشمند</div>
+  <div class="page-sub">زمان‌سنجی خودکار + قیمت‌گذاری چند مرحله‌ای</div>
+
+  <!-- TABS inside pricing -->
+  <div style="display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:14px;overflow:hidden;">
+    <button id="ptab-time" onclick="switchPTab('time')" style="flex:1;padding:10px;border:none;font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:all .2s;">⏱️ زمان‌سنجی</button>
+    <button id="ptab-price" onclick="switchPTab('price')" style="flex:1;padding:10px;border:none;font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);transition:all .2s;">💰 قیمت‌گذاری</button>
+    <button id="ptab-drawing" onclick="switchPTab('drawing')" style="flex:1;padding:10px;border:none;font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);transition:all .2s;">📐 نقشه</button>
+  </div>
+
+  <!-- ===== TAB: TIME ESTIMATION ===== -->
+  <div id="ptab-time-content">
+    <div class="hour-cost-badge">
+      <div><div style="font-size:11px;color:var(--text2)">هزینه ساعت CNC</div><div style="font-size:17px;font-weight:800;color:var(--gold)" id="pc-hour-cost">—</div></div>
+      <div style="text-align:left"><div style="font-size:11px;color:var(--text2)">هزینه ساعت دریل/اره</div><div style="font-size:14px;font-weight:700;color:var(--success)" id="pc-hour-cost-drill">—</div></div>
+    </div>
+
+    <!-- INFO BOX -->
+    <div style="background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.7">
+      <b style="color:var(--gold)">📌 منطق Setup:</b><br>
+      هر بار که قطعه را از دستگاه باز کنی و دوباره ببندی = یک Setup جدید.<br>
+      عملیات‌های روی یک بستن (تراش + دنده + برش) = Setup مشترک دارند.
+    </div>
+
+    <div class="card">
+      <div class="card-title">مشخصات قطعه</div>
+      <div class="row2">
+        <div class="field"><label>جنس قطعه</label>
+          <select id="te-material" onchange="teCalcAll()">
+            <option value="st37">فولاد St37</option>
+            <option value="st52">فولاد St52</option>
+            <option value="ck45">فولاد Ck45</option>
+            <option value="40cr">فولاد 40Cr (آلیاژی)</option>
+            <option value="alu">آلومینیوم</option>
+            <option value="brass">برنج</option>
+            <option value="cast">چدن</option>
+            <option value="ss304">استنلس 304</option>
+          </select>
+        </div>
+        <div class="field"><label>تعداد قطعه</label><input type="number" id="te-qty" value="1" min="1" oninput="teCalcAll()"></div>
+      </div>
+    </div>
+
+    <!-- CLAMP GROUPS -->
+    <div class="section-header" style="margin-bottom:8px">
+      <div class="section-title">بستن‌ها روی ماشین</div>
+      <button class="btn btn-primary btn-sm" onclick="teAddClamp()">+ بستن جدید</button>
+    </div>
+    <div id="te-clamps-list"></div>
+    <div id="te-result-box"></div>
+  </div>
+
+  <!-- ===== TAB: PRICING ===== -->
+  <div id="ptab-price-content" style="display:none">
+    <div class="hour-cost-badge">
+      <div><div style="font-size:11px;color:var(--text2)">هزینه ساعت CNC</div><div style="font-size:17px;font-weight:800;color:var(--gold)" id="pc-hour-cost2">—</div></div>
+      <div style="text-align:left"><div style="font-size:11px;color:var(--text2)">هزینه ساعت دریل/اره</div><div style="font-size:14px;font-weight:700;color:var(--success)" id="pc-hour-cost-drill2">—</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">تنظیمات پایه</div>
+      <div class="field"><label>هزینه ثابت ماهانه (تومان)</label><input type="text" id="pc-monthly-cost" value="120,000,000" oninput="fmtInput(this);calcPricing()"></div>
+      <div class="row2">
+        <div class="field"><label>ساعت کاری ماهانه</label><input type="number" id="pc-monthly-hours" value="234" oninput="calcPricing()"></div>
+        <div class="field">
+          <label>سود هدف (٪) — <span style="color:var(--success)" id="pc-profit-toman-badge"></span></label>
+          <input type="number" id="pc-profit-pct" value="30" min="0" max="500" step="1" oninput="calcPricing()" placeholder="مثلاً ۳۰">
+        </div>
+      </div>
+      <div style="background:rgba(62,207,142,.07);border:1px solid rgba(62,207,142,.15);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--text2)">
+        🔹 دریل ستونی و اره نواری = <b style="color:var(--success)">۳۰٪ هزینه CNC</b> (برق کمتر، استهلاک کمتر)
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">مراحل و زمان‌ها</div>
+      <div style="font-size:11px;color:var(--accent);margin-bottom:10px;padding:8px;background:rgba(79,124,255,.07);border-radius:6px;">💡 از تب «زمان‌سنجی» انتقال بده یا دستی وارد کن</div>
+      <div id="pc-ops-list"></div>
+      <button class="btn btn-outline btn-sm" onclick="pcAddOp()" style="margin-top:6px">+ افزودن مرحله</button>
+      <div class="sep"></div>
+      <div class="row2">
+        <div class="field"><label>تعداد قطعه</label><input type="number" id="pc-qty" value="1" min="1" oninput="calcPricing()"></div>
+        <div class="field"><label>هزینه مواد (تومان)</label><input type="text" id="pc-material" value="0" oninput="fmtInput(this);calcPricing()"></div>
+      </div>
+      <div class="field"><label>هزینه ابزار کل (تومان)</label><input type="text" id="pc-tooling" value="0" oninput="fmtInput(this);calcPricing()"></div>
+      <div class="field"><label>ضریب پیچیدگی</label>
+        <select id="pc-complexity" onchange="calcPricing()">
+          <option value="1">۱.۰ — ساده</option>
+          <option value="1.3">۱.۳ — نیمه‌پیچیده</option>
+          <option value="1.6">۱.۶ — پیچیده (دنده، تلرانس دقیق)</option>
+          <option value="2">۲.۰ — بسیار پیچیده</option>
+        </select>
+      </div>
+      <div class="field"><label>ضریب تحویل</label>
+        <select id="pc-urgency" onchange="calcPricing()">
+          <option value="1">۱.۰ — معمولی</option>
+          <option value="1.2">۱.۲ — نیمه‌فوری</option>
+          <option value="1.35">۱.۳۵ — فوری</option>
+        </select>
+      </div>
+      <div id="price-result-box"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">راهنما</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.9">
+        <div>🔹 <b style="color:var(--gold)">یک بستن، چند کار:</b> Setup یکبار حساب میشه</div>
+        <div>🔹 <b style="color:var(--gold)">دو بستن روی CNC:</b> دو Setup جداگانه</div>
+        <div>🔹 <b style="color:var(--gold)">دریل ستونی:</b> هزینه پایین‌تر از CNC</div>
+        <div>🔹 <b style="color:var(--gold)">تیراژ بالا:</b> Setup یکبار ÷ تعداد = قیمت کمتر</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: DRAWING ===== -->
+  <div id="ptab-drawing-content" style="display:none">
+    <div class="card">
+      <div class="card-title">آپلود نقشه فنی</div>
+      <div style="border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;transition:border-color .2s;" id="drawing-drop" onclick="document.getElementById('drawing-file-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border2)'" ondrop="handleDrawingDrop(event)">
+        <div style="font-size:36px;margin-bottom:8px">📐</div>
+        <div style="font-weight:600;margin-bottom:4px">نقشه را اینجا بکشید یا کلیک کنید</div>
+        <div style="font-size:12px;color:var(--text2)">JPG، PNG، PDF پشتیبانی می‌شود</div>
+        <input type="file" id="drawing-file-input" accept="image/*,.pdf" style="display:none" onchange="handleDrawingFile(event)">
+      </div>
+      <div id="drawing-preview" style="margin-top:12px;display:none">
+        <img id="drawing-img" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border)" src="">
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="analyzeDrawing()" style="flex:1">🤖 تحلیل با AI</button>
+          <button class="btn btn-outline btn-sm" onclick="clearDrawing()">حذف</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">رسم دستی قطعه</div>
+      <div style="position:relative;margin-bottom:10px">
+        <canvas id="sketch-canvas" width="460" height="300" style="width:100%;height:220px;background:#fff;border-radius:var(--radius-sm);cursor:crosshair;touch-action:none;display:block;"></canvas>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px">
+          <label style="font-size:12px;margin:0">رنگ:</label>
+          <input type="color" id="sketch-color" value="#1a1d27" style="width:36px;height:30px;padding:2px;border-radius:4px;cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <label style="font-size:12px;margin:0">ضخامت:</label>
+          <input type="range" id="sketch-size" min="1" max="12" value="2" style="width:70px">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="sketchUndo()">↩ برگشت</button>
+        <button class="btn btn-danger btn-sm" onclick="sketchClear()">🗑️ پاک</button>
+        <button class="btn btn-primary btn-sm" onclick="analyzeSketch()">🤖 تحلیل</button>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-top:6px">ابعاد مهم را روی نقشه بنویسید (مثل Ø45، L=80، M12)</div>
+    </div>
+
+    <div id="drawing-analysis-result"></div>
+  </div>
+</div>
+
+<!-- ===== CUSTOMERS ===== -->
+<div id="customers-page" class="page">
+  <button class="back-btn" onclick="showTab('orders')">← بازگشت</button>
+  <div class="page-title">مشتریان</div>
+  <div class="page-sub">مدیریت مشتریان و قطعات</div>
+  <div class="card">
+    <div class="card-title">افزودن مشتری جدید</div>
+    <div class="field"><label>نام مشتری</label><input type="text" id="new-customer-name" placeholder="نام / نام تجاری"></div>
+    <div class="field"><label>شماره تماس</label><input type="text" id="new-customer-phone" placeholder="09..."></div>
+    <div class="field">
+      <label>قطعات (Enter برای جدا کردن)</label>
+      <div class="parts-container" id="parts-container" onclick="document.getElementById('parts-input').focus()">
+        <input type="text" id="parts-input" placeholder="نام قطعه + Enter" onkeydown="addPart(event)">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveCustomer()">✅ ذخیره مشتری</button>
+  </div>
+  <div class="sep"></div>
+  <div id="customer-list"></div>
+</div>
+
+<!-- ===== INVOICE PAGE ===== -->
+<div id="invoice-page" class="page" style="padding:0;background:#fff;color:#222;">
+  <button class="inv-back" onclick="showTab('orders')">← بازگشت به سفارش‌ها</button>
+  <div class="inv-body" id="invoice-body"></div>
+  <div class="inv-share">
+    <button class="btn btn-primary" onclick="printInvoice()" style="flex:1">🖨️ چاپ / PDF</button>
+    <button class="btn btn-outline" onclick="shareInvoice()" style="flex:1;background:#fff;color:#333;border-color:#ddd">📤 دانلود HTML</button>
+  </div>
+</div>
+
+<!-- EDIT ORDER MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeEditModal()">×</button>
+    <div class="modal-title">✏️ ویرایش سفارش</div>
+    <input type="hidden" id="edit-id">
+    <div class="field"><label>مشتری</label><select id="edit-customer" onchange="onEditCustomerChange()"><option value="">—</option></select></div>
+    <div class="field"><label>قطعه</label><select id="edit-part"></select></div>
+    <div class="row2">
+      <div class="field"><label>تاریخ سفارش</label><div id="edit-pick-order-date" class="jdate-wrap"></div></div>
+      <div class="field"><label>تاریخ تحویل</label><div id="edit-pick-delivery-date" class="jdate-wrap"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>تعداد</label><input type="number" id="edit-qty" min="1" oninput="calcEditTotal()"></div>
+      <div class="field"><label>فی (تومان)</label><input type="text" id="edit-unit-price" oninput="fmtInput(this);calcEditTotal()"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>تخفیف</label><input type="text" id="edit-discount" oninput="fmtInput(this);calcEditTotal()"></div>
+      <div class="field"><label>پرداخت‌شده</label><input type="text" id="edit-paid" oninput="fmtInput(this);calcEditTotal()"></div>
+    </div>
+    <div class="total-box" style="margin-bottom:12px">
+      <div class="total-row"><span>جمع:</span><span id="edit-tot-gross">۰</span></div>
+      <div class="total-row disc"><span>تخفیف:</span><span id="edit-tot-discount">۰</span></div>
+      <div class="total-row"><span>قابل پرداخت:</span><span id="edit-tot-net">۰</span></div>
+      <div class="total-row remain"><span>مانده:</span><span id="edit-tot-remain">۰</span></div>
+    </div>
+    <div class="field"><label>توضیحات</label><textarea id="edit-note" rows="2"></textarea></div>
+    <div class="row2">
+      <button class="btn btn-primary" onclick="updateOrder()">💾 ذخیره</button>
+      <button class="btn btn-outline" onclick="closeEditModal()">لغو</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CUSTOMER MODAL -->
+<div class="modal-overlay" id="edit-customer-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('edit-customer-modal').classList.remove('open')">×</button>
+    <div class="modal-title">✏️ ویرایش مشتری</div>
+    <input type="hidden" id="ec-id">
+    <div class="field"><label>نام</label><input type="text" id="ec-name"></div>
+    <div class="field"><label>تلفن</label><input type="text" id="ec-phone"></div>
+    <div class="field">
+      <label>قطعات</label>
+      <div class="parts-container" id="ec-parts-container" onclick="document.getElementById('ec-parts-input').focus()">
+        <input type="text" id="ec-parts-input" placeholder="قطعه + Enter" onkeydown="addEditPart(event)">
+      </div>
+    </div>
+    <div class="row2">
+      <button class="btn btn-primary" onclick="updateCustomer()">💾 ذخیره</button>
+      <button class="btn btn-outline" onclick="document.getElementById('edit-customer-modal').classList.remove('open')">لغو</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div><!-- /app-root -->
+
+<script>
+// ===== JALALI =====
+const J_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const J_DAYS=['ش','ی','د','س','چ','پ','ج'];
+
+function gToJ(gy,gm,gd){
+  gy=parseInt(gy);gm=parseInt(gm);gd=parseInt(gd);
+  var g_d_no,j_d_no,j_np,i;
+  var g_d=[31,28,31,30,31,30,31,31,30,31,30,31];
+  var j_d=[31,31,31,31,31,31,30,30,30,30,30,29];
+  gy-=1600;gm--;gd--;
+  g_d_no=365*gy+Math.floor((gy+3)/4)-Math.floor((gy+99)/100)+Math.floor((gy+399)/400);
+  for(i=0;i<gm;i++)g_d_no+=g_d[i];
+  if(gm>1&&((gy%4==0&&gy%100!=0)||(gy%400==0)))g_d_no++;
+  g_d_no+=gd;j_d_no=g_d_no-79;
+  j_np=Math.floor(j_d_no/12053);j_d_no%=12053;
+  var jy=979+33*j_np+4*Math.floor(j_d_no/1461);j_d_no%=1461;
+  if(j_d_no>=366){jy+=Math.floor((j_d_no-1)/365);j_d_no=(j_d_no-1)%365;}
+  for(i=0;i<11&&j_d_no>=j_d[i];i++)j_d_no-=j_d[i];
+  return{y:jy,m:i+1,d:j_d_no+1};
+}
+function jToG(jy,jm,jd){
+  jy=parseInt(jy);jm=parseInt(jm);jd=parseInt(jd);
+  jy-=979;jm--;jd--;
+  var j_d_no=365*jy+Math.floor(jy/4)*8+Math.floor(((jy%4)+3)/3);
+  for(var ii=0;ii<jm;++ii)j_d_no+=[31,31,31,31,31,31,30,30,30,30,30,29][ii];
+  j_d_no+=jd;var g_d_no=j_d_no+79;
+  var gy=1600+400*Math.floor(g_d_no/146097);g_d_no=g_d_no%146097;
+  if(g_d_no>=36525){g_d_no--;gy+=100*Math.floor(g_d_no/36524);g_d_no=g_d_no%36524;if(g_d_no>=365)g_d_no++;}
+  gy+=4*Math.floor(g_d_no/1461);g_d_no%=1461;
+  if(g_d_no>=366){g_d_no--;gy+=Math.floor(g_d_no/365);g_d_no=g_d_no%365;}
+  var gd_m=[31,29,31,30,31,30,31,31,30,31,30,31];
+  var gm=0;for(;gm<12&&g_d_no>=gd_m[gm];gm++)g_d_no-=gd_m[gm];
+  return{y:gy,m:gm+1,d:g_d_no+1};
+}
+function todayJalali(){const n=new Date();return gToJ(n.getFullYear(),n.getMonth()+1,n.getDate());}
+function isoToJ(iso){if(!iso)return null;const[y,m,d]=iso.split('-');return gToJ(y,m,d);}
+function jToIso(jy,jm,jd){const g=jToG(jy,jm,jd);return `${g.y}-${String(g.m).padStart(2,'0')}-${String(g.d).padStart(2,'0')}`;}
+function jDaysInMonth(y,m){return[31,31,31,31,31,31,30,30,30,30,30,29][m-1];}
+function jDow1(jy,jm){const g=jToG(jy,jm,1);const d=new Date(g.y,g.m-1,g.d).getDay();return(d+1)%7;}
+
+// ===== PICKERS =====
+const pickers={};
+function createPicker(containerId,placeholder,onChange){
+  const wrap=document.getElementById(containerId);if(!wrap)return;
+  const now=todayJalali();
+  const state={val:null,viewY:now.y,viewM:now.m,open:false,onChange};
+  const disp=document.createElement('div');
+  disp.className='jdate-display empty-val';
+  disp.innerHTML=`<span class="disp-text">${placeholder||'انتخاب تاریخ'}</span><span>📅</span>`;
+  disp.addEventListener('click',e=>{e.stopPropagation();Object.values(pickers).forEach(p=>{if(p.popup!==popup){p.popup.classList.remove('open');}});state.open=!state.open;popup.classList.toggle('open',state.open);});
+  const popup=document.createElement('div');popup.className='jdate-popup';popup.addEventListener('click',e=>e.stopPropagation());
+  wrap.appendChild(disp);wrap.appendChild(popup);
+  pickers[containerId]={state,disp,popup,placeholder};
+  renderPopup(containerId);return state;
+}
+function renderPopup(cid){
+  const pk=pickers[cid];if(!pk)return;
+  const{state,disp,popup,placeholder}=pk;
+  const now=todayJalali();const y=state.viewY,m=state.viewM;
+  const dow1=jDow1(y,m);const daysInM=jDaysInMonth(y,m);
+  const prevM=m===1?12:m-1;const prevY=m===1?y-1:y;const dInPrev=jDaysInMonth(prevY,prevM);
+  let yearOpts='';for(let i=y-5;i<=y+5;i++)yearOpts+=`<option value="${i}"${i===y?' selected':''}>${i}</option>`;
+  let monthOpts='';J_MONTHS.forEach((n,i)=>monthOpts+=`<option value="${i+1}"${i+1===m?' selected':''}>${n}</option>`);
+  let cells='';J_DAYS.forEach(d=>cells+=`<div class="jdate-day-name">${d}</div>`);
+  for(let i=dow1-1;i>=0;i--)cells+=`<div class="jdate-cell other-month">${dInPrev-i}</div>`;
+  for(let d=1;d<=daysInM;d++){
+    const isToday=y===now.y&&m===now.m&&d===now.d;
+    const isSel=state.val&&state.val.y===y&&state.val.m===m&&state.val.d===d;
+    cells+=`<div class="jdate-cell${isToday?' today':''}${isSel?' selected':''}" onclick="selectDay('${cid}',${y},${m},${d})">${d}</div>`;
+  }
+  const total=dow1+daysInM;const trail=total%7===0?0:7-total%7;
+  for(let d=1;d<=trail;d++)cells+=`<div class="jdate-cell other-month">${d}</div>`;
+  popup.innerHTML=`<div class="jdate-nav"><button onclick="navPicker('${cid}','prev')">›</button><div class="jdate-nav-mid"><select onchange="navPickerMonth('${cid}',this.value)">${monthOpts}</select><select onchange="navPickerYear('${cid}',this.value)">${yearOpts}</select></div><button onclick="navPicker('${cid}','next')">‹</button></div><div class="jdate-grid">${cells}</div><button class="jdate-clear" onclick="clearPicker('${cid}')">× پاک کردن</button>`;
+}
+function selectDay(cid,y,m,d){
+  const pk=pickers[cid];if(!pk)return;
+  pk.state.val={y,m,d};pk.state.open=false;pk.popup.classList.remove('open');
+  pk.disp.className='jdate-display';pk.disp.querySelector('.disp-text').textContent=`${y}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;
+  renderPopup(cid);if(pk.state.onChange)pk.state.onChange();
+}
+function clearPicker(cid){
+  const pk=pickers[cid];if(!pk)return;pk.state.val=null;
+  pk.disp.className='jdate-display empty-val';pk.disp.querySelector('.disp-text').textContent=pk.placeholder||'انتخاب تاریخ';
+  renderPopup(cid);if(pk.state.onChange)pk.state.onChange();
+}
+function navPicker(cid,dir){const pk=pickers[cid];if(!pk)return;if(dir==='prev'){pk.state.viewM--;if(pk.state.viewM<1){pk.state.viewM=12;pk.state.viewY--;}}else{pk.state.viewM++;if(pk.state.viewM>12){pk.state.viewM=1;pk.state.viewY++;}}renderPopup(cid);}
+function navPickerMonth(cid,v){const pk=pickers[cid];if(!pk)return;pk.state.viewM=parseInt(v);renderPopup(cid);}
+function navPickerYear(cid,v){const pk=pickers[cid];if(!pk)return;pk.state.viewY=parseInt(v);renderPopup(cid);}
+function setPickerVal(cid,iso){
+  const pk=pickers[cid];if(!pk)return;
+  if(!iso){clearPicker(cid);return;}
+  const j=isoToJ(iso);pk.state.val=j;pk.state.viewY=j.y;pk.state.viewM=j.m;
+  pk.disp.className='jdate-display';pk.disp.querySelector('.disp-text').textContent=`${j.y}/${String(j.m).padStart(2,'0')}/${String(j.d).padStart(2,'0')}`;
+  renderPopup(cid);
+}
+function getPickerIso(cid){const pk=pickers[cid];if(!pk||!pk.state.val)return '';const v=pk.state.val;return jToIso(v.y,v.m,v.d);}
+function getPickerDisplay(cid){const pk=pickers[cid];if(!pk||!pk.state.val)return '';const v=pk.state.val;return `${v.y}/${String(v.m).padStart(2,'0')}/${String(v.d).padStart(2,'0')}`;}
+document.addEventListener('click',()=>{Object.values(pickers).forEach(p=>{p.state.open=false;p.popup.classList.remove('open');});});
+
+// ===== SUPABASE CONFIG =====
+// ⚠️ این دو مقدار را بعد از ساخت پروژه در Supabase از Settings → API کپی کن
+const SUPABASE_URL = 'https://cgedeojcrqlznyedlrml.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNnZWRlb2pjcnFsem55ZWRscm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5NjgzODcsImV4cCI6MjA5NzU0NDM4N30.Nd_anuacdEy4xHWA2OL3mnkSnMtefu6hElWL-yOzddk';
+let supa = null;
+let currentUser = null;
+const isSupabaseConfigured = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length>20;
+
+if(isSupabaseConfigured){
+  supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+// ===== DATA (loaded after login) =====
+let data={customers:[],orders:[],timerLog:[]};
+let currentInvoiceOrder=null;let activeFilter='all';let editingParts=[];
+let saveTimeout=null;
+
+function save(){
+  // local cache immediately (fast UI, offline-safe fallback)
+  try{localStorage.setItem('hariri_pro_data',JSON.stringify(data));}catch(e){}
+  // debounce cloud sync
+  if(!isSupabaseConfigured||!currentUser)return;
+  clearTimeout(saveTimeout);
+  saveTimeout=setTimeout(syncToCloud,600);
+}
+
+async function syncToCloud(){
+  if(!supa||!currentUser)return;
+  try{
+    await supa.from('workshop_data').upsert({
+      user_id: currentUser.id,
+      data: data,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+  }catch(e){
+    console.error('Cloud sync failed:', e);
+  }
+}
+
+async function loadFromCloud(){
+  if(!supa||!currentUser)return false;
+  try{
+    const{data:rows,error}=await supa.from('workshop_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+    if(error)throw error;
+    if(rows&&rows.data){
+      data=rows.data;
+      if(!data.customers)data.customers=[];
+      if(!data.orders)data.orders=[];
+      if(!data.timerLog)data.timerLog=[];
+      return true;
+    }
+    return false;
+  }catch(e){
+    console.error('Cloud load failed:', e);
+    return false;
+  }
+}
+
+// ===== AUTH =====
+let authMode='login';
+function switchAuthTab(mode){
+  authMode=mode;
+  document.getElementById('auth-tab-login').classList.toggle('active',mode==='login');
+  document.getElementById('auth-tab-signup').classList.toggle('active',mode==='signup');
+  document.getElementById('auth-submit-btn').textContent=mode==='login'?'ورود':'ساخت حساب';
+  document.getElementById('auth-hint').textContent=mode==='login'?'برای ورود اول، حساب جدید بساز':'حساب کاربری بسازید و وارد سیستم شوید';
+  document.getElementById('auth-error').style.display='none';
+}
+
+function showAuthError(msg){
+  const el=document.getElementById('auth-error');
+  el.textContent=msg;el.style.display='block';
+}
+
+async function handleAuthSubmit(){
+  const email=document.getElementById('auth-email').value.trim();
+  const password=document.getElementById('auth-password').value;
+  const btn=document.getElementById('auth-submit-btn');
+  document.getElementById('auth-error').style.display='none';
+
+  if(!isSupabaseConfigured){
+    showAuthError('⚠️ سیستم هنوز به دیتابیس آنلاین وصل نشده. SUPABASE_URL و SUPABASE_ANON_KEY را در کد تنظیم کن.');
+    return;
+  }
+  if(!email||!password){showAuthError('ایمیل و رمز عبور را وارد کن');return;}
+  if(password.length<6){showAuthError('رمز عبور باید حداقل ۶ کاراکتر باشد');return;}
+
+  btn.disabled=true;
+  const origText=btn.textContent;
+  btn.innerHTML=(authMode==='login'?'در حال ورود':'در حال ساخت حساب')+'<span class="auth-loading-spin"></span>';
+
+  try{
+    if(authMode==='signup'){
+      const{data:signData,error}=await supa.auth.signUp({email,password});
+      if(error)throw error;
+      if(signData.user && !signData.session){
+        showAuthError('✅ ثبت‌نام شد. اگر تایید ایمیل فعال است، ایمیلت را چک کن، سپس وارد شو.');
+        switchAuthTab('login');
+        btn.disabled=false;btn.textContent='ورود';
+        return;
+      }
+      currentUser=signData.user;
+    }else{
+      const{data:signData,error}=await supa.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      currentUser=signData.user;
+    }
+    await onAuthSuccess();
+  }catch(e){
+    let msg=e.message||'خطایی رخ داد';
+    if(msg.includes('Invalid login credentials'))msg='ایمیل یا رمز عبور اشتباه است';
+    if(msg.includes('User already registered'))msg='این ایمیل قبلاً ثبت‌نام کرده — وارد شو';
+    if(msg.includes('Email not confirmed'))msg='ایمیل تایید نشده — صندوق ایمیلت را چک کن';
+    showAuthError(msg);
+    btn.disabled=false;btn.textContent=origText;
+  }
+}
+
+async function onAuthSuccess(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-loading').style.display='flex';
+  const avatar=document.getElementById('user-avatar');
+  if(avatar&&currentUser?.email)avatar.textContent=currentUser.email[0].toUpperCase();
+
+  const loaded=await loadFromCloud();
+  if(!loaded){
+    // first time: try local cache migration, else empty state
+    try{
+      const cached=JSON.parse(localStorage.getItem('hariri_pro_data')||'null');
+      if(cached)data=cached;
+    }catch(e){}
+    if(!data.customers)data.customers=[];
+    if(!data.orders)data.orders=[];
+    if(!data.timerLog)data.timerLog=[];
+    await syncToCloud();
+  }
+
+  document.getElementById('app-loading').style.display='none';
+  document.getElementById('app-root').style.display='block';
+  initAppAfterAuth();
+}
+
+async function handleLogout(){
+  if(!confirm('از حساب خارج شوی؟'))return;
+  if(supa)await supa.auth.signOut();
+  currentUser=null;
+  data={customers:[],orders:[],timerLog:[]};
+  document.getElementById('app-root').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('auth-email').value='';
+  document.getElementById('auth-password').value='';
+}
+
+async function initSupabaseSession(){
+  if(!isSupabaseConfigured){
+    document.getElementById('auth-hint').innerHTML='⚠️ هنوز به دیتابیس آنلاین وصل نشده.<br>راهنمای اتصال را از دستیار بخواه.';
+    return;
+  }
+  const{data:sessionData}=await supa.auth.getSession();
+  if(sessionData?.session?.user){
+    currentUser=sessionData.session.user;
+    await onAuthSuccess();
+  }
+}
+
+// ===== TIMER STATE =====
+let timerInterval=null;let timerStart_ts=0;let timerElapsed=0;let timerRunning=false;
+
+// ===== UTILS =====
+function numVal(str){if(!str)return 0;const c=(str+'').replace(/[,،٬]/g,'').replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[^0-9]/g,'');return parseInt(c)||0;}
+function fmt(n){return Number(n).toLocaleString('fa-IR');}
+function fmtInput(el){
+  const raw=el.value.replace(/[,،٬]/g,'').replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[^0-9]/g,'');
+  if(!raw){el.value='';return;}
+  const pos=el.selectionStart;const oldLen=el.value.length;
+  el.value=Number(raw).toLocaleString('fa-IR');
+  el.selectionStart=el.selectionEnd=pos+(el.value.length-oldLen);
+}
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');el.textContent=msg;el.className='toast '+type+' show';
+  setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ===== LIVE CLOCK =====
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');const m=String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('live-clock').textContent=`${h}:${m}`;
+}
+setInterval(updateClock,1000);updateClock();
+
+// ===== TABS =====
+function showTab(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(tab+'-page').classList.add('active');
+  const tabs=['dashboard','orders','new-order','timer','pricing','customers'];
+  const idx=tabs.indexOf(tab);
+  if(idx>=0)document.querySelectorAll('.nav-btn')[idx]?.classList.add('active');
+  if(tab==='dashboard')renderDashboard();
+  if(tab==='orders')renderOrders();
+  if(tab==='new-order'){resetOrderForm();}
+  if(tab==='customers'){renderCustomers();}
+  if(tab==='timer'){renderTimer();}
+  if(tab==='pricing'){renderPcOps();updateHourCostBadges();calcPricing();renderTeClamps();}
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const now=new Date();const j=todayJalali();
+  document.getElementById('dash-date-sub').textContent=`${j.y}/${String(j.m).padStart(2,'0')}/${String(j.d).padStart(2,'0')} — وضعیت کارگاه`;
+
+  const MONTHLY_COST=120000000;const HOURS=234;
+  const hourCost=Math.round(MONTHLY_COST/HOURS);
+  document.getElementById('dash-hour-cost').textContent=fmt(hourCost)+' تومان';
+  document.getElementById('pc-hour-cost').textContent=fmt(hourCost)+' تومان';
+  document.getElementById('dash-min-price').textContent=fmt(Math.round(hourCost*1.3))+' تومان';
+
+  // This month
+  const thisMonth=j;
+  const monthOrders=data.orders.filter(o=>{
+    if(!o.orderDate)return false;
+    const oj=isoToJ(o.orderDate);
+    return oj.y===thisMonth.y&&oj.m===thisMonth.m;
+  });
+  const totalIncome=monthOrders.reduce((s,o)=>s+(o.paid||0),0);
+  const totalRemain=data.orders.reduce((s,o)=>s+(o.remain||0),0);
+  const paidCount=data.orders.filter(o=>o.remain===0).length;
+  const pendingCount=data.orders.filter(o=>o.remain>0).length;
+  const profit=totalIncome-MONTHLY_COST;
+  const bePct=Math.min(100,Math.round((totalIncome/MONTHLY_COST)*100));
+
+  document.getElementById('dash-income').textContent=fmt(totalIncome);
+  document.getElementById('dash-remain').textContent=fmt(totalRemain);
+  document.getElementById('dash-paid-count').textContent=fmt(paidCount);
+  document.getElementById('dash-pending-count').textContent=fmt(pendingCount);
+  document.getElementById('dash-monthly-income').textContent=fmt(totalIncome)+' تومان';
+  const profitEl=document.getElementById('dash-profit');
+  profitEl.textContent=(profit>=0?'+ ':'-')+fmt(Math.abs(profit))+' تومان';
+  profitEl.style.color=profit>=0?'var(--success)':'var(--danger)';
+  document.getElementById('dash-breakeven-pct').textContent=bePct+'٪';
+  const bar=document.getElementById('dash-breakeven-bar');
+  bar.style.width=bePct+'%';
+  bar.className='progress-fill '+(bePct>=100?'green':bePct>=70?'gold':'blue');
+
+  // Recent orders
+  const recent=data.orders.slice().reverse().slice(0,3);
+  const el=document.getElementById('dash-recent-orders');
+  if(!recent.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text2)">هنوز سفارشی ثبت نشده</div>';return;}
+  el.innerHTML=recent.map(o=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+    <div><div style="font-weight:600;font-size:13px">آقا ${o.custName} — ${o.part}</div><div style="font-size:11px;color:var(--text2)">${o.orderDateDisp||'—'} | ${fmt(o.qty)} عدد</div></div>
+    <div style="text-align:left"><div style="font-size:13px;font-weight:700;color:var(--gold)">${fmt(o.remain)} تومان</div><span class="badge ${o.remain===0?'badge-green':'badge-gold'}" style="font-size:10px">${o.remain===0?'تسویه':'در انتظار'}</span></div>
+  </div>`).join('');
+}
+
+// ===== CUSTOMERS =====
+function saveCustomer(){
+  const name=document.getElementById('new-customer-name').value.trim();
+  if(!name)return toast('نام مشتری را وارد کنید','error');
+  const phone=document.getElementById('new-customer-phone').value.trim();
+  const parts=Array.from(document.querySelectorAll('#parts-container .part-tag')).map(t=>t.dataset.val);
+  if(!parts.length)return toast('حداقل یک قطعه وارد کنید','error');
+  data.customers.push({id:Date.now(),name,phone,parts});save();
+  document.getElementById('new-customer-name').value='';document.getElementById('new-customer-phone').value='';
+  document.getElementById('parts-container').innerHTML='<input type="text" id="parts-input" placeholder="نام قطعه + Enter" onkeydown="addPart(event)">';
+  populateCustomerSelects();renderCustomers();toast('مشتری ذخیره شد ✓');
+}
+function addPart(e){
+  if(e.key==='Enter'||e.key===','){e.preventDefault();const val=e.target.value.trim();if(!val)return;
+  const tag=document.createElement('span');tag.className='part-tag';tag.dataset.val=val;
+  tag.innerHTML=val+'<button onclick="this.parentElement.remove()" type="button">×</button>';
+  document.getElementById('parts-container').insertBefore(tag,e.target);e.target.value='';}
+}
+function addEditPart(e){
+  if(e.key==='Enter'||e.key===','){e.preventDefault();const val=e.target.value.trim();if(!val)return;
+  editingParts.push(val);renderEditParts();e.target.value='';}
+}
+function renderEditParts(){
+  const c=document.getElementById('ec-parts-container');c.innerHTML='';
+  editingParts.forEach((p,i)=>{const t=document.createElement('span');t.className='part-tag';
+  t.innerHTML=p+`<button onclick="removeEditPart(${i})" type="button">×</button>`;c.appendChild(t);});
+  const inp=document.createElement('input');inp.type='text';inp.id='ec-parts-input';
+  inp.placeholder='قطعه + Enter';inp.setAttribute('onkeydown','addEditPart(event)');c.appendChild(inp);
+}
+function removeEditPart(i){editingParts.splice(i,1);renderEditParts();}
+function renderCustomers(){
+  const el=document.getElementById('customer-list');
+  if(!data.customers.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div>هنوز مشتری ثبت نشده</div></div>';return;}
+  el.innerHTML=data.customers.map(c=>`<div class="order-card">
+    <div class="order-header"><div><div class="list-item-title">آقا ${c.name}</div><div class="list-item-sub">${c.phone||'—'} &bull; ${c.parts.length} قطعه</div></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">${c.parts.map(p=>`<span class="badge badge-blue">${p}</span>`).join('')}</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline btn-sm" onclick="openEditCustomer(${c.id})">✏️ ویرایش</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.id})">🗑️ حذف</button>
+    </div>
+  </div>`).join('');
+}
+function openEditCustomer(id){
+  const c=data.customers.find(x=>x.id===id);if(!c)return;
+  document.getElementById('ec-id').value=id;document.getElementById('ec-name').value=c.name;
+  document.getElementById('ec-phone').value=c.phone||'';
+  editingParts=[...c.parts];renderEditParts();document.getElementById('edit-customer-modal').classList.add('open');
+}
+function updateCustomer(){
+  const id=parseInt(document.getElementById('ec-id').value);
+  const name=document.getElementById('ec-name').value.trim();
+  const phone=document.getElementById('ec-phone').value.trim();
+  const parts=editingParts.filter(Boolean);
+  if(!name)return toast('نام را وارد کنید','error');
+  const idx=data.customers.findIndex(x=>x.id===id);
+  if(idx>-1){data.customers[idx]={...data.customers[idx],name,phone,parts:[...new Set(parts)]};}
+  save();populateCustomerSelects();renderCustomers();document.getElementById('edit-customer-modal').classList.remove('open');toast('ویرایش شد ✓');
+}
+function deleteCustomer(id){
+  if(!confirm('حذف این مشتری؟'))return;
+  data.customers=data.customers.filter(c=>c.id!==id);save();renderCustomers();populateCustomerSelects();toast('حذف شد');
+}
+function populateCustomerSelects(){
+  const opts='<option value="">— انتخاب کنید —</option>'+data.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  ['sel-customer','edit-customer'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+}
+
+// ===== ORDER FORM =====
+function onCustomerChange(){
+  const id=parseInt(document.getElementById('sel-customer').value);
+  const c=data.customers.find(x=>x.id===id);
+  const sel=document.getElementById('sel-part');
+  if(!c){sel.innerHTML='<option value="">— ابتدا مشتری انتخاب کنید —</option>';return;}
+  sel.innerHTML='<option value="">— انتخاب کنید —</option>'+c.parts.map(p=>`<option>${p}</option>`).join('');
+}
+function onEditCustomerChange(){
+  const id=parseInt(document.getElementById('edit-customer').value);
+  const c=data.customers.find(x=>x.id===id);
+  const sel=document.getElementById('edit-part');
+  if(!c){sel.innerHTML='<option value="">—</option>';return;}
+  sel.innerHTML='<option value="">—</option>'+c.parts.map(p=>`<option>${p}</option>`).join('');
+}
+function calcTotal(){
+  const qty=parseInt(document.getElementById('inp-qty').value)||0;
+  const unit=numVal(document.getElementById('inp-unit-price').value);
+  const disc=numVal(document.getElementById('inp-discount').value);
+  const paid=numVal(document.getElementById('inp-paid').value);
+  const gross=qty*unit,net=Math.max(0,gross-disc),remain=Math.max(0,net-paid);
+  document.getElementById('tot-gross').textContent=fmt(gross)+' تومان';
+  document.getElementById('tot-discount').textContent=fmt(disc)+' تومان';
+  document.getElementById('tot-net').textContent=fmt(net)+' تومان';
+  document.getElementById('tot-paid').textContent=fmt(paid)+' تومان';
+  document.getElementById('tot-remain').textContent=fmt(remain)+' تومان';
+}
+function calcEditTotal(){
+  const qty=parseInt(document.getElementById('edit-qty').value)||0;
+  const unit=numVal(document.getElementById('edit-unit-price').value);
+  const disc=numVal(document.getElementById('edit-discount').value);
+  const paid=numVal(document.getElementById('edit-paid').value);
+  const gross=qty*unit,net=Math.max(0,gross-disc),remain=Math.max(0,net-paid);
+  document.getElementById('edit-tot-gross').textContent=fmt(gross)+' تومان';
+  document.getElementById('edit-tot-discount').textContent=fmt(disc)+' تومان';
+  document.getElementById('edit-tot-net').textContent=fmt(net)+' تومان';
+  document.getElementById('edit-tot-remain').textContent=fmt(remain)+' تومان';
+}
+function calcOrderTime(){
+  const qty=parseInt(document.getElementById('inp-qty').value)||0;
+  const pieceTime=parseFloat(document.getElementById('inp-piece-time').value)||0;
+  const setupTime=parseFloat(document.getElementById('inp-setup-time').value)||0;
+  const totalMin=setupTime+qty*pieceTime;
+  document.getElementById('inp-total-time').value=totalMin>0?(totalMin/60).toFixed(1)+' ساعت':'—';
+}
+function resetOrderForm(){
+  populateCustomerSelects();
+  document.getElementById('sel-customer').value='';
+  document.getElementById('sel-part').innerHTML='<option value="">— ابتدا مشتری انتخاب کنید —</option>';
+  const tj=todayJalali();
+  setPickerVal('pick-order-date',jToIso(tj.y,tj.m,tj.d));
+  clearPicker('pick-delivery-date');
+  document.getElementById('inp-qty').value=1;
+  ['inp-unit-price','inp-discount','inp-paid','inp-note','inp-setup-time','inp-piece-time'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('inp-total-time').value='';
+  document.getElementById('inp-machine').value='';
+  calcTotal();
+}
+function saveOrder(){
+  const custId=parseInt(document.getElementById('sel-customer').value);
+  const cust=data.customers.find(c=>c.id===custId);
+  if(!cust)return toast('مشتری را انتخاب کنید','error');
+  const part=document.getElementById('sel-part').value;
+  if(!part)return toast('قطعه را انتخاب کنید','error');
+  const orderDate=getPickerIso('pick-order-date');const orderDateDisp=getPickerDisplay('pick-order-date');
+  const deliveryDate=getPickerIso('pick-delivery-date');const deliveryDateDisp=getPickerDisplay('pick-delivery-date');
+  if(!orderDate)return toast('تاریخ سفارش را وارد کنید','error');
+  const qty=parseInt(document.getElementById('inp-qty').value)||0;
+  const unitPrice=numVal(document.getElementById('inp-unit-price').value);
+  if(!qty||!unitPrice)return toast('تعداد و فی را وارد کنید','error');
+  const discount=numVal(document.getElementById('inp-discount').value);
+  const paid=numVal(document.getElementById('inp-paid').value);
+  const gross=qty*unitPrice,net=Math.max(0,gross-discount),remain=Math.max(0,net-paid);
+  const setupTime=parseFloat(document.getElementById('inp-setup-time').value)||0;
+  const pieceTime=parseFloat(document.getElementById('inp-piece-time').value)||0;
+  const machine=document.getElementById('inp-machine').value;
+  data.orders.push({id:Date.now(),custId,custName:cust.name,part,orderDate,orderDateDisp,deliveryDate,deliveryDateDisp,qty,unitPrice,discount,paid,gross,net,remain,note:document.getElementById('inp-note').value.trim(),setupTime,pieceTime,machine,timerSeconds:0});
+  save();renderOrders();showTab('orders');toast('سفارش ثبت شد ✓');
+}
+
+// ===== ORDERS LIST =====
+function setFilter(f,el){activeFilter=f;document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderOrders();}
+function renderOrders(){
+  const search=(document.getElementById('orders-search')?.value||'').toLowerCase();
+  let list=data.orders.filter(o=>{
+    if(search&&!o.custName.toLowerCase().includes(search)&&!o.part.toLowerCase().includes(search))return false;
+    if(activeFilter==='paid'&&o.remain>0)return false;
+    if(activeFilter==='pending'&&o.remain===0)return false;
+    return true;
+  }).slice().reverse();
+  const el=document.getElementById('orders-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div>سفارشی یافت نشد</div></div>';return;}
+  el.innerHTML=list.map(o=>`<div class="order-card">
+    <div class="order-header">
+      <div><div class="list-item-title">آقا ${o.custName}</div><div class="list-item-sub">${o.part}</div></div>
+      <span class="badge ${o.remain===0?'badge-green':'badge-gold'}">${o.remain===0?'تسویه':'در انتظار'}</span>
+    </div>
+    <div class="order-meta">
+      <div>📦 تعداد: <b>${fmt(o.qty)}</b></div>
+      <div>💰 فی: <b>${fmt(o.unitPrice)}</b></div>
+      <div>📅 سفارش: <b>${o.orderDateDisp||'—'}</b></div>
+      <div>🚚 تحویل: <b>${o.deliveryDateDisp||'—'}</b></div>
+      ${o.machine?`<div>⚙️ ماشین: <b>${machineName(o.machine)}</b></div>`:''}
+      ${o.timerSeconds?`<div>⏱️ زمان: <b>${fmtSeconds(o.timerSeconds)}</b></div>`:''}
+    </div>
+    <div class="remain-bar">
+      <span style="font-size:12px;color:var(--text2)">مانده حساب</span>
+      <b style="color:var(--gold)">${fmt(o.remain)} تومان</b>
+    </div>
+    <div class="order-actions">
+      <button class="btn btn-outline btn-sm" onclick="openEditOrder(${o.id})">✏️ ویرایش</button>
+      <button class="btn btn-gold btn-sm" onclick="showInvoice(${o.id})">🧾 فاکتور</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteOrder(${o.id})">🗑️</button>
+    </div>
+  </div>`).join('');
+}
+function machineName(m){const n={'cnc1':'CNC 1','cnc2':'CNC 2','cnc3':'CNC 3','lathe':'تراش','drill1':'دریل ۱','drill2':'دریل ۲','drill3':'دریل ۳','saw':'اره','manual':'سری تراش'};return n[m]||m;}
+function fmtSeconds(s){const h=Math.floor(s/3600);const m=Math.floor((s%3600)/60);return `${h}:${String(m).padStart(2,'0')}`+' ساعت';}
+function deleteOrder(id){if(!confirm('این سفارش حذف شود؟'))return;data.orders=data.orders.filter(o=>o.id!==id);save();renderOrders();toast('حذف شد');}
+
+// ===== EDIT ORDER =====
+function openEditOrder(id){
+  const o=data.orders.find(x=>x.id===id);if(!o)return;
+  populateCustomerSelects();
+  document.getElementById('edit-id').value=id;
+  document.getElementById('edit-customer').value=o.custId;
+  onEditCustomerChange();
+  setTimeout(()=>{document.getElementById('edit-part').value=o.part;},60);
+  setPickerVal('edit-pick-order-date',o.orderDate||'');
+  setPickerVal('edit-pick-delivery-date',o.deliveryDate||'');
+  document.getElementById('edit-qty').value=o.qty;
+  document.getElementById('edit-unit-price').value=o.unitPrice.toLocaleString('fa-IR');
+  document.getElementById('edit-discount').value=o.discount.toLocaleString('fa-IR');
+  document.getElementById('edit-paid').value=o.paid.toLocaleString('fa-IR');
+  document.getElementById('edit-note').value=o.note||'';
+  calcEditTotal();document.getElementById('edit-modal').classList.add('open');
+}
+function updateOrder(){
+  const id=parseInt(document.getElementById('edit-id').value);
+  const custId=parseInt(document.getElementById('edit-customer').value);
+  const cust=data.customers.find(c=>c.id===custId);
+  if(!cust)return toast('مشتری را انتخاب کنید','error');
+  const part=document.getElementById('edit-part').value;
+  const orderDate=getPickerIso('edit-pick-order-date');const orderDateDisp=getPickerDisplay('edit-pick-order-date');
+  const deliveryDate=getPickerIso('edit-pick-delivery-date');const deliveryDateDisp=getPickerDisplay('edit-pick-delivery-date');
+  const qty=parseInt(document.getElementById('edit-qty').value)||0;
+  const unitPrice=numVal(document.getElementById('edit-unit-price').value);
+  const discount=numVal(document.getElementById('edit-discount').value);
+  const paid=numVal(document.getElementById('edit-paid').value);
+  const gross=qty*unitPrice,net=Math.max(0,gross-discount),remain=Math.max(0,net-paid);
+  const idx=data.orders.findIndex(o=>o.id===id);
+  if(idx>-1)data.orders[idx]={...data.orders[idx],custId,custName:cust.name,part,orderDate,orderDateDisp,deliveryDate,deliveryDateDisp,qty,unitPrice,discount,paid,gross,net,remain,note:document.getElementById('edit-note').value};
+  save();renderOrders();closeEditModal();toast('ویرایش شد ✓');
+}
+function closeEditModal(){document.getElementById('edit-modal').classList.remove('open');}
+
+// ===== TIMER =====
+function renderTimer(){
+  const sel=document.getElementById('timer-order-sel');
+  sel.innerHTML='<option value="">— سفارش انتخاب کنید —</option>'+data.orders.slice().reverse().map(o=>`<option value="${o.id}">آقا ${o.custName} — ${o.part} (${o.orderDateDisp||'—'})</option>`).join('');
+  renderTimerHistory();renderMachineCapacity();
+}
+function timerStart(){
+  const orderId=document.getElementById('timer-order-sel').value;
+  if(!orderId)return toast('ابتدا سفارش انتخاب کنید','error');
+  timerStart_ts=Date.now()-timerElapsed*1000;
+  timerRunning=true;
+  document.getElementById('timer-start-btn').disabled=true;
+  document.getElementById('timer-stop-btn').disabled=false;
+  document.getElementById('timer-display').classList.add('timer-running');
+  timerInterval=setInterval(()=>{
+    timerElapsed=Math.floor((Date.now()-timerStart_ts)/1000);
+    const h=Math.floor(timerElapsed/3600);const m=Math.floor((timerElapsed%3600)/60);const s=timerElapsed%60;
+    document.getElementById('timer-display').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  },1000);
+}
+function timerStop(){
+  if(!timerRunning)return;
+  clearInterval(timerInterval);timerRunning=false;
+  document.getElementById('timer-start-btn').disabled=false;
+  document.getElementById('timer-stop-btn').disabled=true;
+  document.getElementById('timer-display').classList.remove('timer-running');
+  const orderId=parseInt(document.getElementById('timer-order-sel').value);
+  const o=data.orders.find(x=>x.id===orderId);
+  if(o){
+    o.timerSeconds=(o.timerSeconds||0)+timerElapsed;
+    const log={id:Date.now(),orderId,custName:o.custName,part:o.part,seconds:timerElapsed,date:new Date().toISOString()};
+    data.timerLog.push(log);save();
+    toast(`زمان ثبت شد: ${fmtSeconds(timerElapsed)} ✓`);
+  }
+  timerElapsed=0;
+  document.getElementById('timer-display').textContent='۰۰:۰۰:۰۰';
+  renderTimerHistory();renderMachineCapacity();
+}
+function timerReset(){
+  clearInterval(timerInterval);timerRunning=false;timerElapsed=0;
+  document.getElementById('timer-start-btn').disabled=false;
+  document.getElementById('timer-stop-btn').disabled=true;
+  document.getElementById('timer-display').textContent='۰۰:۰۰:۰۰';
+  document.getElementById('timer-display').classList.remove('timer-running');
+}
+function renderTimerHistory(){
+  const el=document.getElementById('timer-history');
+  const logs=data.timerLog.slice().reverse().slice(0,10);
+  if(!logs.length){el.innerHTML='<div style="text-align:center;padding:16px;color:var(--text2);font-size:12px">هنوز زمانی ثبت نشده</div>';return;}
+  el.innerHTML=logs.map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+    <div><div style="font-size:13px;font-weight:600">${l.custName} — ${l.part}</div><div style="font-size:11px;color:var(--text2)">${new Date(l.date).toLocaleDateString('fa-IR')}</div></div>
+    <div style="font-size:13px;font-weight:700;color:var(--accent)">${fmtSeconds(l.seconds)}</div>
+  </div>`).join('');
+}
+function renderMachineCapacity(){
+  const MONTHLY_MIN=234*60;
+  const machines=['cnc1','cnc2','cnc3','lathe','drill1','drill2','drill3','saw','manual'];
+  const used={};machines.forEach(m=>used[m]=0);
+  data.orders.forEach(o=>{
+    if(o.machine&&o.timerSeconds)used[o.machine]=(used[o.machine]||0)+o.timerSeconds/60;
+  });
+  const el=document.getElementById('machine-capacity');
+  const visible=[{k:'cnc1',n:'CNC 1'},{k:'cnc2',n:'CNC 2'},{k:'cnc3',n:'CNC 3'},{k:'lathe',n:'تراش'}];
+  el.innerHTML=visible.map(m=>{
+    const u=used[m.k]||0;const pct=Math.min(100,Math.round((u/MONTHLY_MIN)*100));
+    const col=pct>80?'red':pct>50?'gold':'green';
+    return `<div class="machine-row">
+      <div class="machine-name">${m.n}</div>
+      <div class="machine-bar-wrap"><div class="machine-bar"><div class="machine-fill ${col}" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--text2);margin-top:2px">${Math.round(u)} دقیقه</div></div>
+      <div class="machine-pct">${pct}٪</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== PRICING TABS =====
+function switchPTab(tab){
+  ['time','price','drawing'].forEach(t=>{
+    const btn=document.getElementById('ptab-'+t);
+    const content=document.getElementById('ptab-'+t+'-content');
+    if(t===tab){btn.style.background='var(--accent)';btn.style.color='#fff';content.style.display='block';}
+    else{btn.style.background='transparent';btn.style.color='var(--text2)';content.style.display='none';}
+  });
+  if(tab==='price'){renderPcOps();calcPricing();}
+  if(tab==='drawing')initSketchCanvas();
+  updateHourCostBadges();
+}
+
+// ===== CUTTING DATA =====
+// Turning (Carbide inserts - Sandvik/Seco): Vc m/min, fn mm/rev
+// Drilling/Tapping (HSS-Co): Vc_hss m/min, fn_hss mm/rev  ← واقعی برای HSS-Co
+const MATDB={
+  st37: {name:'St37',  Vc:220, fn:0.20, Vc_fin:260, fn_fin:0.10, ap_rough:2.0, ap_fin:0.3,
+         Vc_hss:22, fn_hss:0.15, Vc_hss_co:28, fn_hss_co:0.18},
+  st52: {name:'St52',  Vc:190, fn:0.18, Vc_fin:230, fn_fin:0.08, ap_rough:1.5, ap_fin:0.25,
+         Vc_hss:18, fn_hss:0.12, Vc_hss_co:22, fn_hss_co:0.15},
+  ck45: {name:'Ck45',  Vc:180, fn:0.18, Vc_fin:220, fn_fin:0.08, ap_rough:1.5, ap_fin:0.25,
+         Vc_hss:16, fn_hss:0.12, Vc_hss_co:20, fn_hss_co:0.14},
+  '40cr':{name:'40Cr', Vc:150, fn:0.15, Vc_fin:180, fn_fin:0.07, ap_rough:1.2, ap_fin:0.2,
+         Vc_hss:12, fn_hss:0.10, Vc_hss_co:16, fn_hss_co:0.12},
+  alu:  {name:'آلومینیوم', Vc:500, fn:0.25, Vc_fin:600, fn_fin:0.12, ap_rough:3.0, ap_fin:0.5,
+         Vc_hss:40, fn_hss:0.20, Vc_hss_co:50, fn_hss_co:0.25},
+  brass:{name:'برنج',  Vc:300, fn:0.20, Vc_fin:350, fn_fin:0.10, ap_rough:2.5, ap_fin:0.4,
+         Vc_hss:30, fn_hss:0.18, Vc_hss_co:38, fn_hss_co:0.20},
+  cast: {name:'چدن',   Vc:130, fn:0.25, Vc_fin:160, fn_fin:0.10, ap_rough:2.0, ap_fin:0.3,
+         Vc_hss:18, fn_hss:0.15, Vc_hss_co:22, fn_hss_co:0.18},
+  ss304:{name:'استنلس 304', Vc:120, fn:0.12, Vc_fin:150, fn_fin:0.06, ap_rough:1.0, ap_fin:0.2,
+         Vc_hss:8,  fn_hss:0.08, Vc_hss_co:10, fn_hss_co:0.10},
+};
+const MAX_RPM=2500;
+const MACHINE_COST_FACTOR={cnc:1.0, cnc2sp:1.0, drill:0.30, saw:0.20, lathe:0.60};
+
+const OP_TYPES=[
+  {id:'turn_rough',   label:'تراش خشن',        machine:'cnc',   cat:'cnc'},
+  {id:'turn_rough_2', label:'تراش خشن (دو اسپیندل)',machine:'cnc2sp',cat:'cnc'},
+  {id:'turn_finish',  label:'تراش پرداخت',      machine:'cnc',   cat:'cnc'},
+  {id:'drill_cnc',    label:'سوراخکاری روی CNC', machine:'cnc',   cat:'cnc'},
+  {id:'thread_cnc',   label:'دنده‌زنی / قلاویز CNC',machine:'cnc',cat:'cnc'},
+  {id:'parting_cnc',  label:'برش (Parting) روی CNC',machine:'cnc',cat:'cnc'},
+  {id:'drill_press',  label:'دریل ستونی',        machine:'drill', cat:'drill'},
+  {id:'tap_press',    label:'قلاویز دستی',       machine:'drill', cat:'drill'},
+  {id:'saw',          label:'اره نواری',          machine:'saw',   cat:'saw'},
+  {id:'manual_lathe', label:'تراش دستی',          machine:'lathe', cat:'lathe'},
+];
+
+// Parting/cut-off feed rate (mm/rev) - typically slow, conservative
+const PARTING_FN=0.05;
+
+// ===== CLAMP-GROUP DATA MODEL =====
+// teClamps: [{id, machine, setupMin, ops:[{id,type,...fields}]}]
+let teClamps=[];
+let teClampCounter=0;
+let teOpCounter=0;
+
+function teAddClamp(machinePre){
+  teClampCounter++;
+  const id=Date.now()+teClampCounter;
+  teClamps.push({id, machine:'cnc', setupMin:5, ops:[]});
+  renderTeClamps();
+  // auto-add first op
+  teAddOp(id);
+}
+
+function teRemoveClamp(cid){
+  teClamps=teClamps.filter(c=>c.id!==cid);
+  renderTeClamps();
+  teCalcAll();
+}
+
+function teAddOp(cid){
+  teOpCounter++;
+  const clamp=teClamps.find(c=>c.id===cid);
+  if(!clamp)return;
+  const oid=Date.now()+teOpCounter;
+  clamp.ops.push({id:oid,type:'turn_rough',d:0,length:0,passes:1,drill_d:0,drill_depth:0,thread_d:0,thread_pitch:0,thread_len:0,total_depth:0,ap_per_pass:0,parting_fn:0});
+  renderTeClamps();
+}
+
+function teRemoveOp(cid,oid){
+  const clamp=teClamps.find(c=>c.id===cid);
+  if(!clamp)return;
+  clamp.ops=clamp.ops.filter(o=>o.id!==oid);
+  renderTeClamps();
+  teCalcAll();
+}
+
+function teUpdateClamp(cid,key,val){
+  const c=teClamps.find(x=>x.id===cid);
+  if(c)c[key]=val;
+}
+function teUpdateOp(cid,oid,key,val){
+  const c=teClamps.find(x=>x.id===cid);
+  if(!c)return;
+  const o=c.ops.find(x=>x.id===oid);
+  if(o)o[key]=val;
+}
+
+function renderTeClamps(){
+  const el=document.getElementById('te-clamps-list');
+  if(!el)return;
+  if(!teClamps.length){
+    el.innerHTML=`<div class="card" style="text-align:center;padding:24px;color:var(--text2)">
+      <div style="font-size:32px;margin-bottom:8px">🔩</div>
+      <div style="margin-bottom:12px">هنوز بستنی اضافه نشده</div>
+      <button class="btn btn-primary" onclick="teAddClamp()">+ اولین بستن را اضافه کن</button>
+    </div>`;
+    document.getElementById('te-result-box').innerHTML='';
+    return;
+  }
+  el.innerHTML=teClamps.map((clamp,ci)=>{
+    const machineFactor=MACHINE_COST_FACTOR[clamp.machine]||1;
+    const machineLabel={'cnc':'CNC تراش','cnc2sp':'CNC دو اسپیندل','drill':'دریل ستونی','saw':'اره نواری','lathe':'تراش دستی'}[clamp.machine]||clamp.machine;
+    const costColor=clamp.machine==='cnc'||clamp.machine==='cnc2sp'?'var(--accent)':clamp.machine==='lathe'?'var(--warning)':'var(--success)';
+    return `<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:14px;margin-bottom:12px">
+      <!-- CLAMP HEADER -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <span style="font-size:13px;font-weight:800;color:var(--gold)">🔩 بستن ${ci+1}</span>
+          <span style="font-size:11px;color:${costColor};margin-right:8px;background:rgba(79,124,255,.1);padding:2px 8px;border-radius:10px">${machineLabel} — هزینه ${Math.round(machineFactor*100)}٪ CNC</span>
+        </div>
+        <button onclick="teRemoveClamp(${clamp.id})" style="background:rgba(255,79,106,.1);border:none;color:var(--danger);border-radius:5px;padding:3px 10px;cursor:pointer;font-size:12px">× حذف</button>
+      </div>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="field" style="margin-bottom:0">
+          <label>دستگاه</label>
+          <select onchange="teUpdateClamp(${clamp.id},'machine',this.value);renderTeClamps();teCalcAll()">
+            <option value="cnc" ${clamp.machine==='cnc'?'selected':''}>CNC تراش (تک اسپیندل)</option>
+            <option value="cnc2sp" ${clamp.machine==='cnc2sp'?'selected':''}>CNC تراش (دو اسپیندل)</option>
+            <option value="drill" ${clamp.machine==='drill'?'selected':''}>دریل ستونی</option>
+            <option value="saw" ${clamp.machine==='saw'?'selected':''}>اره نواری</option>
+            <option value="lathe" ${clamp.machine==='lathe'?'selected':''}>تراش دستی</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>زمان Setup این بستن (دقیقه)</label>
+          <input type="number" value="${clamp.setupMin}" min="0" onchange="teUpdateClamp(${clamp.id},'setupMin',+this.value);teCalcAll()" style="font-size:13px">
+        </div>
+      </div>
+      <!-- OPS -->
+      <div style="padding-right:10px;border-right:3px solid ${costColor}30">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase">عملیات در این بستن (Setup مشترک)</div>
+        ${clamp.ops.map((op,oi)=>`<div style="background:var(--surface2);border-radius:8px;padding:10px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:12px;font-weight:600;color:var(--text2)">عملیات ${oi+1}</span>
+            <button onclick="teRemoveOp(${clamp.id},${op.id})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px">×</button>
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label>نوع عملیات</label>
+            <select onchange="teUpdateOp(${clamp.id},${op.id},'type',this.value);renderTeClamps()" style="font-size:13px">
+              ${OP_TYPES.filter(t=>clamp.machine==='drill'?t.cat==='drill':clamp.machine==='saw'?t.cat==='saw':clamp.machine==='lathe'?t.cat==='lathe':t.cat==='cnc').map(t=>`<option value="${t.id}" ${op.type===t.id?'selected':''}>${t.label}</option>`).join('')}
+            </select>
+          </div>
+          ${teOpFields(clamp.id,op)}
+        </div>`).join('')}
+        <button onclick="teAddOp(${clamp.id})" style="background:rgba(79,124,255,.1);border:1px dashed rgba(79,124,255,.3);color:var(--accent);border-radius:6px;padding:7px 14px;cursor:pointer;font-family:'Vazirmatn',sans-serif;font-size:12px;width:100%;font-weight:600">+ افزودن عملیات به این بستن</button>
+      </div>
+    </div>`;
+  }).join('');
+  teCalcAll();
+}
+
+function teOpFields(cid,op){
+  const t=op.type;
+  if(t==='turn_rough'||t==='turn_rough_2'||t==='turn_finish'||t==='manual_lathe'){
+    const matKey=document.getElementById('te-material')?.value||'st37';
+    const mat=MATDB[matKey];
+    const defAp=t==='turn_finish'?(mat.ap_fin||0.3):(mat.ap_rough||2.0);
+    const ap=op.ap_per_pass||defAp;
+    const totalDep=op.total_depth||0;
+    const autoPasses=totalDep>0&&ap>0?Math.ceil(totalDep/ap):op.passes||1;
+    return `<div class="row2" style="margin-bottom:6px">
+      <div class="field" style="margin-bottom:0"><label>قطر کار (mm)</label><input type="number" value="${op.d||''}" placeholder="D" min="0.1" onchange="teUpdateOp(${cid},${op.id},'d',+this.value);teCalcAll()"></div>
+      <div class="field" style="margin-bottom:0"><label>طول تراش (mm)</label><input type="number" value="${op.length||''}" placeholder="L" min="0" onchange="teUpdateOp(${cid},${op.id},'length',+this.value);teCalcAll()"></div>
+    </div>
+    <div class="row2" style="margin-bottom:6px">
+      <div class="field" style="margin-bottom:0">
+        <label>عمق کل براده‌برداری (mm)</label>
+        <input type="number" value="${op.total_depth||''}" placeholder="مثلاً ۵ (از Ø50 به Ø45)" min="0" step="0.5" onchange="teUpdateOp(${cid},${op.id},'total_depth',+this.value);renderTeClamps()">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>عمق هر پاس — ap (mm)</label>
+        <input type="number" value="${ap}" placeholder="${defAp}" min="0.1" step="0.1" onchange="teUpdateOp(${cid},${op.id},'ap_per_pass',+this.value);renderTeClamps()">
+      </div>
+    </div>
+    <div style="background:rgba(79,124,255,.07);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--accent);margin-bottom:0">
+      📊 تعداد پاس محاسبه‌شده: <b>${autoPasses} پاس</b>
+      ${totalDep>0?` (${totalDep}mm ÷ ${ap}mm/پاس)`:'← عمق کل را وارد کن'}
+    </div>`;
+  }
+  if(t==='parting_cnc'){
+    const matKey=document.getElementById('te-material')?.value||'st37';
+    const fn=op.parting_fn||PARTING_FN;
+    return `<div class="row2" style="margin-bottom:6px">
+      <div class="field" style="margin-bottom:0"><label>قطر قطعه (mm)</label><input type="number" value="${op.d||''}" placeholder="مثلاً ۴۵" min="0.1" onchange="teUpdateOp(${cid},${op.id},'d',+this.value);teCalcAll()"></div>
+      <div class="field" style="margin-bottom:0"><label>فید برش (mm/rev)</label><input type="number" value="${fn}" placeholder="0.05" min="0.01" step="0.01" onchange="teUpdateOp(${cid},${op.id},'parting_fn',+this.value);teCalcAll()"></div>
+    </div>
+    <div style="background:rgba(255,159,67,.08);border-radius:6px;padding:6px 10px;font-size:11px;color:var(--warning)">
+      ✂️ برش از قطر ${op.d||'D'} میلی‌متر تا مرکز (قطر ۰) — فید آهسته برای جلوگیری از شکست ابزار
+    </div>`;
+  }
+  if(t==='drill_cnc'||t==='drill_press'){
+    const matKey=document.getElementById('te-material')?.value||'st37';
+    const mat=MATDB[matKey];
+    const isHssCo=(t==='drill_press');// drill press = HSS-Co
+    const Vc_show=isHssCo?mat.Vc_hss_co:mat.Vc_hss_co;
+    return `<div class="row2" style="margin-bottom:6px">
+      <div class="field" style="margin-bottom:0"><label>قطر مته (mm)</label><input type="number" value="${op.drill_d||''}" placeholder="Ø" min="0.1" onchange="teUpdateOp(${cid},${op.id},'drill_d',+this.value);teCalcAll()"></div>
+      <div class="field" style="margin-bottom:0"><label>عمق سوراخ (mm)</label><input type="number" value="${op.drill_depth||''}" placeholder="L" min="0" onchange="teUpdateOp(${cid},${op.id},'drill_depth',+this.value);teCalcAll()"></div>
+    </div>
+    <div style="background:rgba(62,207,142,.07);border-radius:6px;padding:6px 10px;font-size:11px;color:var(--success)">
+      🔩 HSS-Co | Vc≈${Vc_show} m/min برای ${MATDB[matKey]?.name||matKey}
+    </div>`;
+  }
+  if(t==='thread_cnc'||t==='tap_press'){
+    const matKey=document.getElementById('te-material')?.value||'st37';
+    const mat=MATDB[matKey];
+    const Vc_tap=t==='tap_press'?(matKey==='alu'?10:matKey==='brass'?8:5):(matKey==='alu'?15:8);
+    return `<div class="row3" style="margin-bottom:6px">
+      <div class="field" style="margin-bottom:0"><label>قطر M</label><input type="number" value="${op.thread_d||''}" placeholder="M" min="1" onchange="teUpdateOp(${cid},${op.id},'thread_d',+this.value);teCalcAll()"></div>
+      <div class="field" style="margin-bottom:0"><label>گام (mm)</label><input type="number" value="${op.thread_pitch||''}" placeholder="p" step="0.25" min="0.1" onchange="teUpdateOp(${cid},${op.id},'thread_pitch',+this.value);teCalcAll()"></div>
+      <div class="field" style="margin-bottom:0"><label>طول (mm)</label><input type="number" value="${op.thread_len||''}" placeholder="L" min="0" onchange="teUpdateOp(${cid},${op.id},'thread_len',+this.value);teCalcAll()"></div>
+    </div>
+    <div style="background:rgba(62,207,142,.07);border-radius:6px;padding:6px 10px;font-size:11px;color:var(--success)">
+      🔩 HSS-Co قلاویز | Vc≈${Vc_tap} m/min برای ${MATDB[matKey]?.name||matKey}
+    </div>`;
+  }
+  if(t==='saw'){
+    return `<div class="field" style="margin-bottom:0"><label>قطر/عرض برش (mm)</label><input type="number" value="${op.d||''}" placeholder="D" min="1" onchange="teUpdateOp(${cid},${op.id},'d',+this.value);teCalcAll()"></div>`;
+  }
+  return '';
+}
+
+function calcOpTime(op,mat,machineCat){
+  const t=op.type;
+  let machineMin=0, rpm=0, info='';
+
+  if(t==='turn_rough'||t==='turn_rough_2'||t==='turn_finish'||t==='manual_lathe'){
+    const D=op.d||1;
+    const L=op.length||0;
+    const isFin=t==='turn_finish';
+    const Vc=isFin?mat.Vc_fin:t==='manual_lathe'?mat.Vc*0.35:mat.Vc;
+    const fn=isFin?mat.fn_fin:t==='manual_lathe'?mat.fn*0.7:mat.fn;
+    const maxRpm=t==='manual_lathe'?1200:MAX_RPM;
+    const spindles=t==='turn_rough_2'?2:1;
+
+    // Calculate passes from ap
+    const ap=op.ap_per_pass||(isFin?mat.ap_fin:mat.ap_rough)||2.0;
+    const totalDepth=op.total_depth||0;
+    const passes=totalDepth>0&&ap>0?Math.ceil(totalDepth/ap):(op.passes||1);
+
+    rpm=Math.min(maxRpm,Math.round((Vc*1000)/(Math.PI*D)));
+    const feedRate=fn*rpm; // mm/min
+    // Time per pass: L/feedRate, plus 20% for approach/retract
+    const timePerPass=feedRate>0?(L/feedRate)*1.2:0;
+    machineMin=(timePerPass*passes)/spindles;
+
+    info=`Vc=${Math.round(Vc)} m/min | n=${rpm} rpm | fn=${fn} mm/rev | ap=${ap} mm | ${passes} پاس${spindles===2?' | دو اسپیندل':''}`;
+  }
+  else if(t==='parting_cnc'){
+    // Parting/cut-off: radial feed from D to 0 (radius = D/2)
+    const D=op.d||1;
+    const fn=op.parting_fn||PARTING_FN;
+    const Vc=mat.Vc*0.6; // parting uses lower cutting speed than turning
+    // RPM at start (largest diameter) - speed increases as diameter shrinks, but we use constant RPM mode typical for manual/semi-auto parting
+    rpm=Math.min(MAX_RPM,Math.round((Vc*1000)/(Math.PI*D)));
+    const feedRate=fn*rpm; // mm/min radial feed
+    const radius=D/2;
+    machineMin=feedRate>0?(radius/feedRate)*1.15:0; // 1.15 for dwell at center
+    info=`Vc=${Math.round(Vc)} m/min | n=${rpm} rpm | fn=${fn} mm/rev | شعاع ${radius.toFixed(1)}mm → مرکز`;
+  }
+  else if(t==='drill_cnc'||t==='drill_press'){
+    const D=op.drill_d||1;
+    const L=op.drill_depth||0;
+    // HSS-Co speeds (realistic for this workshop)
+    const matKey=document.getElementById('te-material')?.value||'st37';
+    const mData=MATDB[matKey]||mat;
+    const Vc=mData.Vc_hss_co||20;
+    const fn=mData.fn_hss_co||0.12;
+    rpm=Math.min(MAX_RPM,Math.round((Vc*1000)/(Math.PI*D)));
+    const feedRate=fn*rpm;
+    // drilling: 1.4× for peck drilling / chip clearing cycles
+    machineMin=feedRate>0?(L/feedRate)*1.4:0;
+    info=`HSS-Co | Vc=${Vc} m/min | n=${rpm} rpm | fn=${fn} mm/rev | پک‌دریلینگ ×۱.۴`;
+  }
+  else if(t==='thread_cnc'||t==='tap_press'){
+    const D=op.thread_d||1;
+    const pitch=op.thread_pitch||1;
+    const L=op.thread_len||0;
+    const matKey=document.getElementById('te-material')?.value||'st37';
+    // HSS-Co tapping: very conservative speeds
+    const Vc_tap=t==='tap_press'
+      ?(matKey==='alu'?10:matKey==='brass'?8:matKey==='ss304'?3:5)
+      :(matKey==='alu'?15:matKey==='brass'?10:matKey==='ss304'?4:8);
+    rpm=Math.min(MAX_RPM,Math.round((Vc_tap*1000)/(Math.PI*D)));
+    const feedRate=rpm*pitch; // synchronized: feed = n × pitch
+    // 2.5× for in + reverse out + dwell
+    machineMin=feedRate>0?(L/feedRate)*2.5:0;
+    info=`HSS-Co قلاویز | Vc=${Vc_tap} m/min | n=${rpm} rpm | pitch=${pitch} mm | رفت+برگشت ×۲.۵`;
+  }
+  else if(t==='saw'){
+    // arable saw: time based on cross-section
+    machineMin=op.d?Math.max(0.5,(op.d/60)*1.5):1;
+    info=`اره نواری | قطر ${op.d||'?'} mm`;
+  }
+  return{machineMin,rpm,info};
+}
+
+function teCalcAll(){
+  const matKey=document.getElementById('te-material')?.value||'st37';
+  const mat=MATDB[matKey];
+  const qty=parseInt(document.getElementById('te-qty')?.value)||1;
+  if(!teClamps.length){document.getElementById('te-result-box').innerHTML='';return;}
+  updateHourCostBadges();
+
+  const monthlyCost=120000000,monthlyHours=234;
+  const hourCostCNC=monthlyCost/monthlyHours;
+
+  let grandTotalMin=0,grandSetupMin=0;
+  const clampResults=[];
+
+  teClamps.forEach((clamp,ci)=>{
+    const factor=MACHINE_COST_FACTOR[clamp.machine]||1;
+    const hourCost=hourCostCNC*factor;
+    let clampMachineMin=0;
+    const opResults=[];
+
+    clamp.ops.forEach((op,oi)=>{
+      const res=calcOpTime(op,mat,clamp.machine);
+      clampMachineMin+=res.machineMin;
+      const opCostPerPart=res.machineMin/60*hourCost;
+      opResults.push({...res, op, label: OP_TYPES.find(x=>x.id===op.type)?.label||op.type, costPerPart:opCostPerPart});
+    });
+
+    const setupCostTotal=clamp.setupMin/60*hourCost;
+    const setupCostPerPart=setupCostTotal/qty;
+    const machineCostPerPart=clampMachineMin/60*hourCost;
+    const totalCostPerPart=machineCostPerPart+setupCostPerPart;
+
+    grandTotalMin+=clampMachineMin;
+    grandSetupMin+=clamp.setupMin;
+    clampResults.push({clamp, ci, factor, hourCost, clampMachineMin, setupCostPerPart, machineCostPerPart, totalCostPerPart, opResults});
+  });
+
+  const grandTotal=grandSetupMin+(grandTotalMin*qty);
+  const grandCostPerPart=clampResults.reduce((s,c)=>s+c.totalCostPerPart,0);
+
+  const machineLabel={'cnc':'CNC','cnc2sp':'CNC×۲','drill':'دریل','saw':'اره','lathe':'تراش دستی'};
+
+  document.getElementById('te-result-box').innerHTML=`<div class="card" style="border-color:rgba(79,124,255,.3)">
+    <div class="card-title" style="color:var(--accent)">نتیجه زمان‌سنجی</div>
+    ${clampResults.map(cr=>`
+      <div style="background:var(--surface2);border-radius:8px;padding:10px;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px">🔩 بستن ${cr.ci+1} — ${machineLabel[cr.clamp.machine]||''} (هزینه ${Math.round(cr.factor*100)}٪)</div>
+        ${cr.opResults.map(r=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid var(--border)">
+          <div><span style="color:var(--text)">${r.label}</span><span style="font-size:10px;color:var(--text3);display:block">${r.info}</span></div>
+          <b style="color:var(--accent)">${r.machineMin.toFixed(2)} دق</b>
+        </div>`).join('')}
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;margin-top:4px">
+          <span style="color:var(--text2)">Setup این بستن (یکبار): ${cr.clamp.setupMin} دق → هر قطعه: ${cr.setupCostPerPart.toFixed(0)} تومان</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;border-top:1px solid var(--border);padding-top:6px;margin-top:4px">
+          <span>هزینه این بستن/قطعه:</span>
+          <span style="color:var(--gold)">${Math.round(cr.totalCostPerPart).toLocaleString('fa-IR')} تومان</span>
+        </div>
+      </div>`).join('')}
+    <div style="background:rgba(79,124,255,.08);border-radius:8px;padding:12px;margin-top:4px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>کل زمان ماشینکاری/قطعه:</span><b style="color:var(--accent)">${grandTotalMin.toFixed(2)} دقیقه</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>کل Setup (همه بستن‌ها):</span><b>${grandSetupMin} دقیقه</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>تیراژ ${qty} عدد (با Setup):</span><b style="color:var(--gold)">${grandTotal.toFixed(1)} دقیقه</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span>کل زمان:</span><b style="color:var(--success)">${(grandTotal/60).toFixed(2)} ساعت</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:1px solid var(--border);padding-top:8px"><span>هزینه ماشینکاری/قطعه:</span><b style="color:var(--accent)">${Math.round(grandCostPerPart).toLocaleString('fa-IR')} تومان</b></div>
+    </div>
+    <button class="btn btn-gold" style="margin-top:10px" onclick="teExportToPrice(${grandTotalMin.toFixed(2)},${grandSetupMin},${Math.round(grandCostPerPart)})">📤 انتقال به قیمت‌گذاری</button>
+  </div>`;
+}
+
+function updateHourCostBadges(){
+  const mc=numVal(document.getElementById('pc-monthly-cost')?.value)||120000000;
+  const mh=parseFloat(document.getElementById('pc-monthly-hours')?.value)||234;
+  const hc=Math.round(mc/mh);
+  const hcDrill=Math.round(hc*0.3);
+  ['pc-hour-cost','pc-hour-cost2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=hc.toLocaleString('fa-IR')+' تومان';});
+  ['pc-hour-cost-drill','pc-hour-cost-drill2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=hcDrill.toLocaleString('fa-IR')+' تومان';});
+}
+
+function teExportToPrice(pieceMin,setupMin,machineCostPerPart){
+  pcOps=[{id:Date.now(),label:'کل عملیات (از زمان‌سنجی)',pieceMin:parseFloat(pieceMin),setupMin:parseInt(setupMin),machineCat:'mixed'}];
+  switchPTab('price');
+  renderPcOps();
+  calcPricing();
+  toast('زمان‌ها منتقل شد ✓');
+}
+
+// ===== MULTI-OP PRICING =====
+let pcOps=[{id:1,label:'مرحله ۱',pieceMin:0,setupMin:0,machineCat:'cnc'}];
+
+function pcAddOp(){
+  pcOps.push({id:Date.now(),label:`مرحله ${pcOps.length+1}`,pieceMin:0,setupMin:0,machineCat:'cnc'});
+  renderPcOps();
+}
+
+function renderPcOps(){
+  const container=document.getElementById('pc-ops-list');
+  if(!container)return;
+  container.innerHTML=`<div style="display:grid;grid-template-columns:2fr 1fr 1fr 80px;gap:6px;margin-bottom:6px;align-items:center">
+    <div style="font-size:11px;color:var(--text2);font-weight:600">مرحله</div>
+    <div style="font-size:11px;color:var(--text2);font-weight:600">دق/قطعه</div>
+    <div style="font-size:11px;color:var(--text2);font-weight:600">Setup(دق)</div>
+    <div style="font-size:11px;color:var(--text2);font-weight:600">دستگاه</div>
+  </div>`+pcOps.map(op=>`<div style="display:grid;grid-template-columns:2fr 1fr 1fr 80px;gap:6px;margin-bottom:6px;align-items:center" data-opid="${op.id}">
+    <input type="text" value="${op.label}" style="font-size:12px;padding:7px 9px" onchange="pcUpdateOp(${op.id},'label',this.value)">
+    <input type="number" value="${op.pieceMin||''}" placeholder="0" style="font-size:12px;padding:7px 9px" min="0" step="0.1" onchange="pcUpdateOp(${op.id},'pieceMin',+this.value);calcPricing()">
+    <input type="number" value="${op.setupMin||''}" placeholder="0" style="font-size:12px;padding:7px 9px" min="0" onchange="pcUpdateOp(${op.id},'setupMin',+this.value);calcPricing()">
+    <select style="font-size:11px;padding:7px 4px" onchange="pcUpdateOp(${op.id},'machineCat',this.value);calcPricing()">
+      <option value="cnc" ${op.machineCat==='cnc'?'selected':''}>CNC</option>
+      <option value="drill" ${op.machineCat==='drill'?'selected':''}>دریل</option>
+      <option value="saw" ${op.machineCat==='saw'?'selected':''}>اره</option>
+      <option value="lathe" ${op.machineCat==='lathe'?'selected':''}>تراش</option>
+      <option value="mixed" ${op.machineCat==='mixed'?'selected':''}>ترکیبی</option>
+    </select>
+  </div>`).join('');
+  calcPricing();
+}
+
+function pcUpdateOp(id,key,val){const op=pcOps.find(o=>o.id===id);if(op)op[key]=val;}
+
+function calcPricing(){
+  const monthlyCost=numVal(document.getElementById('pc-monthly-cost')?.value)||120000000;
+  const monthlyHours=parseFloat(document.getElementById('pc-monthly-hours')?.value)||234;
+  const profitPct=parseFloat(document.getElementById('pc-profit-pct')?.value)||30;
+  const qty=parseInt(document.getElementById('pc-qty')?.value)||1;
+  const material=numVal(document.getElementById('pc-material')?.value)||0;
+  const tooling=numVal(document.getElementById('pc-tooling')?.value)||0;
+  const complexity=parseFloat(document.getElementById('pc-complexity')?.value)||1;
+  const urgency=parseFloat(document.getElementById('pc-urgency')?.value)||1;
+
+  const hourCostCNC=monthlyCost/monthlyHours;
+  updateHourCostBadges();
+
+  let machineCostPerPart=0;
+  let totalPieceMin=0,totalSetupMin=0;
+  pcOps.forEach(op=>{
+    const factor=MACHINE_COST_FACTOR[op.machineCat]||1;
+    const hc=hourCostCNC*factor;
+    const opMachineCost=(op.pieceMin||0)/60*hc;
+    const opSetupCost=(op.setupMin||0)/60*hc/qty;
+    machineCostPerPart+=opMachineCost+opSetupCost;
+    totalPieceMin+=op.pieceMin||0;
+    totalSetupMin+=op.setupMin||0;
+  });
+
+  const rawCostPerPart=machineCostPerPart+material/qty+tooling/qty;
+  const costPerPart=rawCostPerPart*complexity;
+  const profitAmountPerPart=costPerPart*profitPct/100;
+  const priceBeforeUrgency=costPerPart+profitAmountPerPart;
+  const pricePerPart=priceBeforeUrgency*urgency;
+  const totalPrice=pricePerPart*qty;
+  const totalProfit=(pricePerPart-costPerPart)*qty;
+
+  // Update profit badge in label
+  const badge=document.getElementById('pc-profit-toman-badge');
+  if(badge)badge.textContent=costPerPart>0?`≈ ${Math.round(profitAmountPerPart).toLocaleString('fa-IR')} تومان/قطعه`:'';
+
+  const el=document.getElementById('price-result-box');
+  if(!el)return;
+  el.innerHTML=`<div class="price-result" style="margin-top:14px">
+    <div style="font-size:11px;color:#8b90b0;text-align:center;margin-bottom:4px">قیمت پیشنهادی هر قطعه</div>
+    <div class="price-result-main">${Math.round(pricePerPart).toLocaleString('fa-IR')} تومان</div>
+    <div style="font-size:11px;color:#8b90b0;text-align:center;margin-bottom:10px">جمع ${qty} عدد: ${Math.round(totalPrice).toLocaleString('fa-IR')} تومان</div>
+    <div class="price-breakdown">
+      <div class="price-breakdown-row"><span>هزینه ماشینکاری (Setup سرشکن):</span><span>${Math.round(machineCostPerPart).toLocaleString('fa-IR')} ت</span></div>
+      <div class="price-breakdown-row"><span>مواد اولیه (سرشکن):</span><span>${Math.round(material/qty).toLocaleString('fa-IR')} ت</span></div>
+      <div class="price-breakdown-row"><span>ابزار (سرشکن):</span><span>${Math.round(tooling/qty).toLocaleString('fa-IR')} ت</span></div>
+      ${complexity!==1?`<div class="price-breakdown-row" style="color:var(--warning)"><span>ضریب پیچیدگی ×${complexity}:</span><span>+ ${Math.round(rawCostPerPart*(complexity-1)).toLocaleString('fa-IR')} ت</span></div>`:''}
+      <div class="price-breakdown-row" style="border-top:1px solid var(--border);padding-top:5px;margin-top:5px;font-weight:700"><span>بهای تمام‌شده:</span><span>${Math.round(costPerPart).toLocaleString('fa-IR')} ت</span></div>
+      <div class="price-breakdown-row" style="color:var(--success);font-weight:700"><span>💰 سود ${profitPct}٪ هر قطعه:</span><span>+ ${Math.round(profitAmountPerPart).toLocaleString('fa-IR')} ت</span></div>
+      ${urgency!==1?`<div class="price-breakdown-row" style="color:var(--warning)"><span>ضریب تحویل ×${urgency}:</span><span>+ ${Math.round(pricePerPart-priceBeforeUrgency).toLocaleString('fa-IR')} ت</span></div>`:''}
+    </div>
+    <div style="background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.2);border-radius:8px;padding:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:12px;color:var(--text2)">سود خالص کل (${qty} قطعه)</div>
+      <div style="font-size:16px;font-weight:800;color:var(--success)">${Math.round(totalProfit).toLocaleString('fa-IR')} تومان</div>
+    </div>
+  </div>`;
+}
+
+// ===== DRAWING / SKETCH =====
+let sketchHistory=[], sketchDrawing=false, sketchCtx=null, sketchLast={x:0,y:0};
+let uploadedImageData=null;
+
+function initSketchCanvas(){
+  const canvas=document.getElementById('sketch-canvas');
+  if(!canvas||canvas._initialized)return;
+  canvas._initialized=true;
+  sketchCtx=canvas.getContext('2d');
+  sketchCtx.fillStyle='#ffffff';
+  sketchCtx.fillRect(0,0,canvas.width,canvas.height);
+
+  function getPos(e){
+    const r=canvas.getBoundingClientRect();
+    const scaleX=canvas.width/r.width, scaleY=canvas.height/r.height;
+    if(e.touches){return{x:(e.touches[0].clientX-r.left)*scaleX,y:(e.touches[0].clientY-r.top)*scaleY};}
+    return{x:(e.clientX-r.left)*scaleX,y:(e.clientY-r.top)*scaleY};
+  }
+  function startDraw(e){e.preventDefault();sketchDrawing=true;sketchLast=getPos(e);saveHistory();}
+  function draw(e){
+    if(!sketchDrawing)return;e.preventDefault();
+    const p=getPos(e);
+    sketchCtx.beginPath();sketchCtx.moveTo(sketchLast.x,sketchLast.y);sketchCtx.lineTo(p.x,p.y);
+    sketchCtx.strokeStyle=document.getElementById('sketch-color').value;
+    sketchCtx.lineWidth=parseInt(document.getElementById('sketch-size').value)||2;
+    sketchCtx.lineCap='round';sketchCtx.stroke();
+    sketchLast=p;
+  }
+  function stopDraw(){sketchDrawing=false;}
+  canvas.addEventListener('mousedown',startDraw);canvas.addEventListener('mousemove',draw);canvas.addEventListener('mouseup',stopDraw);canvas.addEventListener('mouseleave',stopDraw);
+  canvas.addEventListener('touchstart',startDraw,{passive:false});canvas.addEventListener('touchmove',draw,{passive:false});canvas.addEventListener('touchend',stopDraw);
+}
+
+function saveHistory(){const canvas=document.getElementById('sketch-canvas');if(canvas&&sketchCtx)sketchHistory.push(canvas.toDataURL());}
+function sketchUndo(){
+  if(sketchHistory.length<2)return;
+  sketchHistory.pop();
+  const img=new Image();img.onload=()=>{sketchCtx.drawImage(img,0,0);};img.src=sketchHistory[sketchHistory.length-1];
+}
+function sketchClear(){
+  const canvas=document.getElementById('sketch-canvas');
+  sketchCtx.fillStyle='#ffffff';sketchCtx.fillRect(0,0,canvas.width,canvas.height);
+  sketchHistory=[];
+}
+function handleDrawingFile(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    uploadedImageData=e.target.result;
+    document.getElementById('drawing-img').src=uploadedImageData;
+    document.getElementById('drawing-preview').style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+function handleDrawingDrop(event){
+  event.preventDefault();document.getElementById('drawing-drop').style.borderColor='var(--border2)';
+  const file=event.dataTransfer.files[0];if(!file)return;
+  const fakeEvent={target:{files:[file]}};handleDrawingFile(fakeEvent);
+}
+function clearDrawing(){uploadedImageData=null;document.getElementById('drawing-preview').style.display='none';document.getElementById('drawing-file-input').value='';}
+
+async function analyzeDrawing(){
+  if(!uploadedImageData){toast('ابتدا نقشه آپلود کن','error');return;}
+  callDrawingAI(uploadedImageData,'image');
+}
+async function analyzeSketch(){
+  const canvas=document.getElementById('sketch-canvas');
+  const dataURL=canvas.toDataURL('image/png');
+  callDrawingAI(dataURL,'sketch');
+}
+
+async function callDrawingAI(imageData, type){
+  const resultEl=document.getElementById('drawing-analysis-result');
+  resultEl.innerHTML=`<div class="card"><div style="text-align:center;padding:24px;color:var(--accent)"><div style="font-size:28px;margin-bottom:8px">🤖</div><div style="font-weight:600">در حال تحلیل ${type==='sketch'?'طرح':'نقشه'}...</div><div style="font-size:12px;color:var(--text2);margin-top:4px">لطفاً صبر کنید</div></div></div>`;
+
+  try{
+    const base64=imageData.split(',')[1];
+    const mediaType=imageData.startsWith('data:image/png')?'image/png':'image/jpeg';
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system:`تو یک متخصص CNC تراشکاری هستی. نقشه فنی را تحلیل کن و به فارسی پاسخ بده. خروجی JSON بده بدون هیچ متن اضافه‌ای:
+{
+  "dims": [{"label":"توضیح","value":"عدد","unit":"mm"}],
+  "operations": [{"step":1,"machine":"نام ماشین","op":"نوع عملیات","d_start":0,"d_end":0,"length":0,"note":"توضیح"}],
+  "threads": [{"type":"نوع","size":"اندازه","pitch":0,"length":0}],
+  "material_hint": "جنس پیشنهادی",
+  "tolerance_notes": "تلرانس‌های مهم",
+  "summary": "خلاصه قطعه"
+}`,
+        messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mediaType,data:base64}},{type:'text',text:'این نقشه را تحلیل کن و ابعاد، عملیات لازم، دنده‌ها و نکات مهم را استخراج کن.'}]}]
+      })
+    });
+    const d=await resp.json();
+    const text=d.content?.map(c=>c.text||'').join('');
+    let parsed;
+    try{parsed=JSON.parse(text.replace(/```json|```/g,'').trim());}
+    catch(e){parsed=null;}
+
+    if(parsed){
+      const ops=parsed.operations||[];
+      const dims=parsed.dims||[];
+      const threads=parsed.threads||[];
+      resultEl.innerHTML=`<div class="card" style="border-color:rgba(79,124,255,.3)">
+        <div class="card-title" style="color:var(--accent)">تحلیل نقشه 🤖</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text)">${parsed.summary||''}</div>
+        ${parsed.material_hint?`<div style="font-size:12px;color:var(--gold);margin-bottom:8px">🔹 جنس پیشنهادی: <b>${parsed.material_hint}</b></div>`:''}
+        ${parsed.tolerance_notes?`<div style="font-size:12px;color:var(--warning);margin-bottom:10px">⚠️ ${parsed.tolerance_notes}</div>`:''}
+        ${dims.length?`<div style="margin-bottom:12px"><div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase">ابعاد اصلی</div>${dims.map(d=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">${d.label}</span><b>${d.value} ${d.unit||'mm'}</b></div>`).join('')}</div>`:''}
+        ${threads.length?`<div style="margin-bottom:12px"><div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase">دنده‌ها</div>${threads.map(t=>`<div style="font-size:12px;padding:4px 0;color:var(--accent)">${t.type} ${t.size} گام ${t.pitch}mm طول ${t.length}mm</div>`).join('')}</div>`:''}
+        ${ops.length?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase">مراحل تولید</div>${ops.map(op=>`<div style="background:var(--surface2);border-radius:6px;padding:8px 10px;margin-bottom:6px">
+          <div style="font-size:12px;font-weight:700;color:var(--accent)">مرحله ${op.step}: ${op.machine}</div>
+          <div style="font-size:12px;color:var(--text)">${op.op}</div>
+          ${op.d_start||op.d_end?`<div style="font-size:11px;color:var(--text2)">Ø${op.d_start}→Ø${op.d_end}mm | L=${op.length}mm</div>`:''}
+          ${op.note?`<div style="font-size:11px;color:var(--text3)">${op.note}</div>`:''}
+        </div>`).join('')}</div>`:''}
+        <button class="btn btn-primary" onclick="teImportFromDrawing(${JSON.stringify(ops).replace(/"/g,'&quot;')})">📥 وارد کردن به زمان‌سنجی</button>
+      </div>`;
+    }else{
+      resultEl.innerHTML=`<div class="card"><div style="padding:16px;font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap">${text}</div></div>`;
+    }
+  }catch(e){
+    resultEl.innerHTML=`<div class="card"><div style="color:var(--danger);padding:16px">خطا در تحلیل: ${e.message}</div></div>`;
+  }
+}
+
+function teImportFromDrawing(ops){
+  if(!ops||!ops.length)return;
+  teClamps=[];teClampCounter=0;teOpCounter=0;
+  // Group by machine type
+  const cncOps=ops.filter(op=>!op.machine||(!op.machine.includes('دریل')&&!op.machine.includes('اره')));
+  const drillOps=ops.filter(op=>op.machine&&op.machine.includes('دریل'));
+  if(cncOps.length){
+    teClampCounter++;
+    const cid=Date.now()+teClampCounter;
+    const clamp={id:cid,machine:'cnc',setupMin:10,ops:[]};
+    cncOps.forEach((op,i)=>{
+      teOpCounter++;
+      const s={id:Date.now()+teOpCounter,type:'turn_rough',d:op.d_end||20,length:op.length||0,passes:1,drill_d:0,drill_depth:0,thread_d:0,thread_pitch:0,thread_len:0};
+      if(op.op&&(op.op.includes('دنده')||op.op.includes('قلاویز'))){s.type='thread_cnc';s.thread_d=op.d_end||10;s.thread_pitch=1;s.thread_len=op.length||10;}
+      clamp.ops.push(s);
+    });
+    teClamps.push(clamp);
+  }
+  if(drillOps.length){
+    teClampCounter++;
+    const cid=Date.now()+teClampCounter+1000;
+    const clamp={id:cid,machine:'drill',setupMin:3,ops:[]};
+    drillOps.forEach(op=>{
+      teOpCounter++;
+      clamp.ops.push({id:Date.now()+teOpCounter,type:'drill_press',d:0,length:0,passes:1,drill_d:op.d_start||10,drill_depth:op.length||20,thread_d:0,thread_pitch:0,thread_len:0});
+    });
+    teClamps.push(clamp);
+  }
+  switchPTab('time');
+  renderTeClamps();
+  toast('مراحل از نقشه وارد شد ✓');
+}
+
+// ===== INVOICE =====
+function showInvoice(id){
+  const o=data.orders.find(x=>x.id===id);if(!o)return;
+  currentInvoiceOrder=o;
+  document.getElementById('invoice-body').innerHTML=`
+    <div class="inv-head"><h1>Hariri CNC</h1><p>کارگاه تراشکاری CNC حریری</p></div>
+    <div class="inv-meta">
+      <div><div class="inv-meta-label">مشتری گرامی</div><div class="inv-meta-val">آقا ${o.custName}</div></div>
+      ${o.deliveryDateDisp?`<div style="text-align:left"><div class="inv-meta-label">تاریخ تحویل</div><div class="inv-meta-val">${o.deliveryDateDisp}</div></div>`:''}
+    </div>
+    <hr style="border:none;border-top:2px dashed #e0e8ff;margin:12px 0">
+    <table class="inv-table">
+      <thead><tr><th>شرح</th><th style="text-align:center">تعداد</th><th style="text-align:left">فی</th><th style="text-align:left">جمع</th></tr></thead>
+      <tbody><tr><td>${o.part}</td><td style="text-align:center">${fmt(o.qty)}</td><td style="text-align:left">${fmt(o.unitPrice)}</td><td style="text-align:left">${fmt(o.gross)}</td></tr></tbody>
+    </table>
+    <div class="inv-totals">
+      <div class="inv-trow"><span>جمع کل:</span><span>${fmt(o.gross)} تومان</span></div>
+      ${o.discount>0?`<div class="inv-trow disc"><span>تخفیف:</span><span>− ${fmt(o.discount)} تومان</span></div>`:''}
+      <div class="inv-trow"><span>قابل پرداخت:</span><span>${fmt(o.net)} تومان</span></div>
+      <div class="inv-trow"><span>پرداخت‌شده:</span><span>${fmt(o.paid)} تومان</span></div>
+      <div class="inv-trow final"><span>مانده حساب:</span><span>${fmt(o.remain)} تومان</span></div>
+    </div>
+    ${o.note?`<div style="margin-top:12px;padding:10px;background:#f9f9f9;border-radius:8px;font-size:12px;color:#555"><b>یادداشت:</b> ${o.note}</div>`:''}
+    <div class="inv-footer">Hariri CNC • تراشکاری دقیق • با تشکر از اعتماد شما</div>`;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('invoice-page').classList.add('active');
+}
+function getInvoiceHTML(o){
+  return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>فاکتور - آقا ${o.custName}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Vazirmatn',Tahoma,sans-serif;background:#f0f4ff;display:flex;justify-content:center;padding:20px;min-height:100vh;}
+.inv{background:#fff;width:100%;max-width:480px;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.12);}
+.inv-head{background:linear-gradient(135deg,#1a3a7c,#2d5be3);color:#fff;text-align:center;padding:26px 20px 18px;}
+.inv-head h1{font-size:24px;font-weight:800;letter-spacing:2px;margin-bottom:4px;}.inv-head p{font-size:12px;opacity:.8;}
+.inv-body{padding:20px;}
+.inv-meta{display:flex;justify-content:space-between;background:#f8faff;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;}
+.ml{font-size:10px;color:#888;margin-bottom:2px;}.mv{font-size:15px;font-weight:700;color:#222;}
+table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px;}th{background:#eef2ff;padding:9px 7px;text-align:right;font-size:11px;font-weight:700;color:#555;}td{padding:9px 7px;border-bottom:1px solid #f0f0f0;}
+.tots{background:#f8faff;border-radius:10px;padding:14px;}.tr{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#444;}
+.tr.disc{color:#1a7c3a;}.tr.final{font-size:16px;font-weight:800;color:#1a3a7c;border-top:2px solid #dde4f8;margin-top:8px;padding-top:10px;}
+.note{margin-top:12px;padding:10px;background:#fffbea;border-radius:8px;font-size:12px;color:#555;border-right:3px solid #f5c842;}
+.footer{text-align:center;padding:14px;font-size:11px;color:#aaa;border-top:1px solid #eee;margin-top:14px;}
+@media print{body{background:#fff;padding:0;}.inv{box-shadow:none;border-radius:0;max-width:100%;}}</style></head>
+<body><div class="inv"><div class="inv-head"><h1>Hariri CNC</h1><p>کارگاه تراشکاری CNC حریری</p></div><div class="inv-body">
+<div class="inv-meta"><div><div class="ml">مشتری گرامی</div><div class="mv">آقا ${o.custName}</div></div>${o.deliveryDateDisp?`<div style="text-align:left"><div class="ml">تاریخ تحویل</div><div class="mv">${o.deliveryDateDisp}</div></div>`:''}</div>
+<hr style="border:none;border-top:2px dashed #e0e8ff;margin:12px 0">
+<table><thead><tr><th>شرح قطعه</th><th style="text-align:center">تعداد</th><th style="text-align:left">فی (تومان)</th><th style="text-align:left">جمع (تومان)</th></tr></thead>
+<tbody><tr><td>${o.part}</td><td style="text-align:center">${Number(o.qty).toLocaleString('fa-IR')}</td><td style="text-align:left">${Number(o.unitPrice).toLocaleString('fa-IR')}</td><td style="text-align:left">${Number(o.gross).toLocaleString('fa-IR')}</td></tr></tbody></table>
+<div class="tots"><div class="tr"><span>جمع کل:</span><span>${Number(o.gross).toLocaleString('fa-IR')} تومان</span></div>${o.discount>0?`<div class="tr disc"><span>تخفیف:</span><span>− ${Number(o.discount).toLocaleString('fa-IR')} تومان</span></div>`:''}<div class="tr"><span>قابل پرداخت:</span><span>${Number(o.net).toLocaleString('fa-IR')} تومان</span></div><div class="tr"><span>پرداخت‌شده:</span><span>${Number(o.paid).toLocaleString('fa-IR')} تومان</span></div><div class="tr final"><span>مانده حساب:</span><span>${Number(o.remain).toLocaleString('fa-IR')} تومان</span></div></div>
+${o.note?`<div class="note"><b>یادداشت:</b> ${o.note}</div>`:''}
+<div class="footer">Hariri CNC • تراشکاری دقیق • با تشکر از اعتماد شما</div></div></div></body></html>`;
+}
+function printInvoice(){if(!currentInvoiceOrder)return;const w=window.open('','_blank','width=520,height=700');w.document.write(getInvoiceHTML(currentInvoiceOrder));w.document.close();w.onload=()=>{w.focus();w.print();};}
+function shareInvoice(){if(!currentInvoiceOrder)return;const b=new Blob([getInvoiceHTML(currentInvoiceOrder)],{type:'text/html'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`فاکتور-${currentInvoiceOrder.custName}.html`;a.click();URL.revokeObjectURL(u);toast('فاکتور HTML ذخیره شد ✓');}
+
+// ===== INIT (runs only after successful login) =====
+function initAppAfterAuth(){
+  createPicker('pick-order-date','تاریخ سفارش',calcTotal);
+  createPicker('pick-delivery-date','تاریخ تحویل',calcTotal);
+  createPicker('edit-pick-order-date','تاریخ سفارش (ویرایش)',calcEditTotal);
+  createPicker('edit-pick-delivery-date','تاریخ تحویل (ویرایش)',calcEditTotal);
+  populateCustomerSelects();
+  const tj=todayJalali();
+  setPickerVal('pick-order-date',jToIso(tj.y,tj.m,tj.d));
+  renderPcOps();
+  updateHourCostBadges();
+  calcPricing();
+  renderDashboard();
+  renderOrders();
+}
+
+// ===== APP BOOTSTRAP =====
+switchAuthTab('login');
+initSupabaseSession();
+</script>
+</body>
+</html>
